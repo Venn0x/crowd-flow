@@ -261,7 +261,9 @@ async def simulare(a):
         if vrea_clip():
             if lucru is None:                            # altfel firul inca deseneaza: il ia cand termina
                 porneste(t)
-            while intarziate and intarziate[0][0] <= t - AVANS:
+            # 1e-6 (Mihai): t - AVANS iese uneori cu un fir sub t-ul cadrului (30,40 - 0,35 = 30,0499...). Cadrul
+            # pleca abia la pasul urmator, odata cu urmatorul, care il inlocuia: 15,7 cadre/s din 20 in loc de 19,6.
+            while intarziate and intarziate[0][0] <= t - AVANS + 1e-6:
                 trimite_cadru(*intarziate.popleft())
         else:
             intarziate.clear()

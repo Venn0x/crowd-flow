@@ -96,9 +96,10 @@ Măsurat pe laptop la aceeași calitate (25k vârfuri, rezoluție 55%), JS pe ca
 `CameraSim` (imaginea simulării) lua 30 ms, iar bucla o aștepta la fiecare pas de 50 ms. Acum:
 
 - conversiile se fac pe tot vectorul odată: 25 ms, aceeași imagine pixel cu pixel (verificat pe 40 de cadre);
-- imaginea se desenează pe fir în timp ce bucla face pasul următor, cel mult una odată.
+- imaginea se desenează pe fir în timp ce bucla face pasul următor, cel mult una odată;
+- o rotunjire, găsită de Mihai: `t - AVANS` ieșea uneori cu un fir sub `t`-ul cadrului (30,40 − 0,35 = 30,0499…). Cadrul pleca abia la pasul următor, odată cu următorul, care îl înlocuia. Acum compararea are o toleranță de `1e-6`.
 
-Pe laptop, fără browser: 18,1 → 18,8 cadre/s din 20. Aici limita e interpretorul Python: imaginea și pasul simulării își împart același GIL. **Trebuie remăsurat pe PC-ul lui Mihai** (înainte: 16 din 20).
+Rotunjirea era limita, nu calculul și nici GIL-ul cum credeam. Fără browser, `--de-la 30`, 20 s: pe laptop 15,8 → 19,9 cadre/s din 20; pe PC-ul lui Mihai, liber (28% procesor), 15,7 → 19,5–19,7. În `probe.py` problema nu apare.
 
 ### Concertul
 
