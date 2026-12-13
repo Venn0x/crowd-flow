@@ -9,6 +9,7 @@ import asyncio
 import json
 import sys
 from collections import deque
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import cv2
@@ -88,6 +89,34 @@ class FluxMobil(Farneback):
         v = np.clip(v * CALM, -0.6, 0.6).reshape(ny, self.sub, nx, self.sub, 2)
         n = np.isfinite(v).sum((1, 3))
         return np.where(n > 0, np.nansum(v, (1, 3)) / np.maximum(n, 1), np.nan)
+
+
+FIR_FLUX = ThreadPoolExecutor(1, thread_name_prefix="flux")
+
+
+class FluxInFundal:
+    """FluxMobil pe un fir al lui. Farneback-ul la 960 px ia ~100 ms; pasul cadrului nu-l mai asteapta, altfel
+    concertul (30 fps) mergea cu 13 cadre/s. Se calculeaza un singur cadru odata; cand e gata, vitezele pleaca la
+    pasul urmator, iar firul ia cadrul de atunci. Vitezele sunt aceleasi, doar se actualizeaza cat de des tine firul
+    (~8 ori pe secunda pe RTX), intre cadrele pe care le-a apucat. Datele pleaca oricum cu S.AVANS inaintea imaginii."""
+
+    def __init__(self, flux):
+        self.flux, self.lucru, self.t0 = flux, None, None
+
+    def __call__(self, cadru, t):
+        v = None
+        if self.lucru is not None and self.lucru.done():
+            v, self.lucru = self.lucru.result(), None
+        if self.lucru is None:
+            dt, self.t0 = (t - self.t0 if self.t0 is not None else 1.0), t
+            self.lucru = FIR_FLUX.submit(self.flux, cadru, dt)
+        return v
+
+    def goleste(self):                                   # clipul a luat-o de la capat
+        if self.lucru is not None:
+            self.lucru.result()
+        self.lucru, self.t0 = None, None
+        self.flux.anterior = None
 
 
 class Urmaritor:
@@ -179,7 +208,7 @@ class Proba:
         self.calib = cb
         self.H, self.forma = citeste_calib(cb)
         self.motor = Motor(forma=self.forma, feed="cam1")
-        self.flux = FluxMobil(self.H, self.forma, marime) if self.zoom else Urmaritor(self.H, self.forma)
+        self.flux = FluxInFundal(FluxMobil(self.H, self.forma, marime)) if self.zoom else Urmaritor(self.H, self.forma)
         date |= {"img_pts": cb["img_pts"], "sol_m": cb["sol_m"]}
         self.video.set(cv2.CAP_PROP_POS_FRAMES, 0)
         S.calibrare = json.dumps({"canal": "calib", "date": date})
@@ -194,14 +223,17 @@ class Proba:
             ok, c = self.video.read()
             self.poz = 0
             self.om.goleste()
-            self.flux.anterior, self.flux.urme = None, []
+            if self.zoom:
+                self.flux.goleste()
+            else:
+                self.flux.anterior, self.flux.urme = None, []
         mom["c1"] = S.moment()
         t, iute, cu_cadrul = self.k / self.fps, [], []
         if self.det:
             self.det.cadru = self.poz
         if self.k % self.sar == 0:
             if self.zoom:
-                v = self.flux(c, self.sar / self.fps)
+                v = self.flux(c, t)                      # None cat timp firul inca lucreaza: ramane viteza de dinainte
                 L = self.om.pas(t, c)
                 capete = [cap_px(o) for o in L]
                 px = np.array([k[:2] for k in capete], float).reshape(-1, 2)
