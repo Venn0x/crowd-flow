@@ -100,15 +100,18 @@ function marime() {
 }
 addEventListener('resize', marime);
 marime();
-let mediu = 16.7, schimbat = 0, plafon = -1, plafonT = 0;     // plafon: treapta la care nu a tinut pasul
+let mediu = 16.7, lucru = 0, lucruMediu = 0, schimbat = 0, plafon = -1, plafonT = 0;   // plafon: treapta la care nu a tinut pasul
 function adapteaza(t, dt) {
   if (FIX || !(dt > 0) || dt > 250) return;                  // tab ascuns sau pauza: nu conteaza
   mediu += (dt - mediu) * 0.05;
+  lucruMediu += (lucru - lucruMediu) * 0.05;                 // cat lucreaza JS-ul pe cadru
   if (t - schimbat < 1500) return;
   if (t - plafonT > 30000) plafon = -1;                      // dupa 30 s mai incercam o data treapta de sus
+  // Cand JS-ul ia aproape tot cadrul, placa video nu e problema: mai putini pixeli nu ar ajuta, doar ar strica imaginea.
+  const cpu = lucruMediu > 0.6 * mediu;
   let k = treapta;
-  if (mediu > 24 && treapta < TREPTE.length - 1) { plafon = treapta; plafonT = t; k++; }
-  else if (mediu < 18 && treapta > 0 && treapta - 1 > plafon && t - schimbat > 4000) k--;
+  if (mediu > 24 && !cpu && treapta < TREPTE.length - 1) { plafon = treapta; plafonT = t; k++; }
+  else if ((mediu < 18 || cpu) && treapta > 0 && treapta - 1 > plafon && t - schimbat > 4000) k--;
   if (k === treapta) return;
   const v = varfuri;
   treapta = k; [varfuri, scara] = TREPTE[k]; schimbat = t; mediu = 20;
@@ -946,6 +949,7 @@ const alb = new THREE.Color('#bfe0ff'), tmp = new THREE.Color();
 let inainte = performance.now(), vRho = 0, vP = 0;
 function cadru(t) {
   requestAnimationFrame(cadru);
+  const inceput = performance.now();
   MS.bucla(t);
   adapteaza(t, t - inainte);
   aplica();                            // ce a venit de la ultimul cadru: doar ultimele grile si ultima imagine
@@ -1042,5 +1046,6 @@ function cadru(t) {
   stanga?.deseneaza();
   MS.parte('panou video');
   if (planul && nx) { planul.pas(t, vRho); planul.deseneaza(); MS.parte('plan + grafic'); }
+  lucru = performance.now() - inceput;
 }
 requestAnimationFrame(cadru);
