@@ -82,6 +82,24 @@ canvas{display:block;touch-action:none}
 #ist li{display:flex;gap:12px;align-items:center;font-size:13px;color:#9aa6c3}
 #ist img{width:58px;height:70px;object-fit:cover;border-radius:6px;flex:none}
 #ist b{display:block;color:#e9edf7;font-size:14px}#ist span{display:block}
+/* telefon: clasa o pune marimeClip() sub 800 px */
+html:has(.mobil),body.mobil{overflow:visible;height:auto}
+body.mobil{min-height:calc(var(--jos) + 520px);overflow-x:hidden}
+.mobil canvas{touch-action:pan-y}
+.mobil.split>canvas,.mobil .eticheta-panou,.mobil #eticheta,.mobil #alerte{position:absolute}
+.mobil .eticheta-panou{font-size:13px}
+.mobil #mod{top:calc(var(--sus) - 26px);right:10px;left:auto;font-size:12px}
+.mobil #clipuri{position:absolute;left:8px;right:8px;top:8px;gap:8px}
+.mobil #clipuri b{font-size:15px;white-space:normal}
+.mobil #clipuri>b{width:100%}
+.mobil #clipuri #cifre{width:100%;margin:0;gap:4px 18px;flex-wrap:wrap}
+.mobil #clipuri #cifre div{gap:5px}.mobil #clipuri #cifre span{font-size:13px}.mobil #clipuri #cifre b{font-size:18px}
+.mobil #clipuri button,.mobil #clipuri #deschide{margin:0;padding:10px 12px;font-size:14px;min-height:44px;flex:1 1 auto}
+.mobil.aplicatie #fasii{position:absolute;bottom:auto;height:500px;gap:10px 8px;flex-wrap:wrap;align-content:flex-start}
+.mobil #fasii figure{width:calc((100% - 16px) / 3);height:210px}
+.mobil #fasii figcaption{font-size:12px}
+.mobil.split #alerte{left:8px;right:8px;width:auto;top:calc(var(--jos) + 16px);grid-template-columns:1fr}
+.mobil.cu-istoric #istoric{top:8px;left:8px;right:8px;bottom:8px;width:auto;z-index:9}
 </style>
 <script type="importmap">{"imports":{"three":"/vendor/three.module.js","three/addons/":"/vendor/jsm/"}}</script>
 </head>

@@ -70,7 +70,25 @@ function marimeClip() {
     compozitor.setSize(w, h);
     return;
   }
-  const g = 16, raport = calib.latime / calib.inaltime, sus = calib.clipuri ? 92 : 44;
+  const raport = calib.latime / calib.inaltime, mobil = innerWidth < 800;
+  document.body.classList.toggle('mobil', mobil);
+  if (mobil) {                       // telefon: filmarea, sub ea fluidul, apoi planul; pagina se deruleaza
+    const x = 8, w = Math.min(document.documentElement.clientWidth, innerWidth, screen.width) - 2 * x, h = w / raport, sus = $('clipuri').offsetHeight + 40, jos = sus + h + 36;
+    cutie = { x, y: jos, w, h };
+    for (const [r, y, e] of [[stanga.render, sus, 'et1'], [render, jos, 'et2']]) {
+      r.setSize(w, h);
+      Object.assign(r.domElement.style, { left: x + 'px', top: y + 'px' });
+      Object.assign($(e).style, { left: x + 2 + 'px', top: y - 26 + 'px' });
+    }
+    Object.assign(stanga.strat.style, { left: x + 'px', top: sus + 'px', width: w + 'px', height: h + 'px' });
+    $('fasii').style.left = x + 'px'; $('fasii').style.width = w + 'px';
+    document.body.style.setProperty('--sus', sus + 'px');
+    document.body.style.setProperty('--jos', jos + h + 'px');
+    compozitor.setPixelRatio(render.getPixelRatio());
+    compozitor.setSize(w, h);
+    return;
+  }
+  const g = 16, sus = calib.clipuri ? 92 : 44;
   let w = (innerWidth - 3 * g) / 2, h = w / raport;
   const loc = calib.clipuri ? 270 : 170;
   if (h > innerHeight - sus - loc) { h = innerHeight - sus - loc; w = h * raport; }
@@ -716,9 +734,9 @@ function plan() {
       if (!L || !nx || real?.length !== nx * ny) return;
       if (cv.width !== Math.round(L * dpr) || cv.height !== Math.round(A * dpr)) { cv.width = L * dpr; cv.height = A * dpr; }
       g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, L, A);
-      const mx = nx / 2, my = ny / 2, sus = 34, jum = (L - 16) / 2, k = Math.min(jum / my, (A - sus - 4) / mx), w = my * k, h = mx * k;
+      const mx = nx / 2, my = ny / 2, mob = L < 700, sus = 34, jum = mob ? L : (L - 16) / 2, k = Math.min(jum / my, ((mob ? A / 2 : A) - sus - 4) / mx), w = my * k, h = mx * k;
       g.font = '15px "Segoe UI",sans-serif'; g.fillStyle = '#c6cee2';
-      g.fillText(`Planul zonei, văzut perpendicular de sus: ${Math.round(my)} × ${Math.round(mx)} m. Camera e în stânga.`, 2, 20);
+      g.fillText(mob ? `Planul zonei, de sus: ${Math.round(my)} × ${Math.round(mx)} m` : `Planul zonei, văzut perpendicular de sus: ${Math.round(my)} × ${Math.round(mx)} m. Camera e în stânga.`, 2, 20);
       // harta de densitate; adancimea merge pe orizontala, ca planul sa fie lat
       harta.width = ny; harta.height = nx;
       const im = new ImageData(ny, nx);
@@ -739,7 +757,8 @@ function plan() {
       for (const c of capete) if (c.viu) { g.moveTo(c.y * k + 3, sus + c.x * k); g.arc(c.y * k, sus + c.x * k, 3, 0, 7); }
       g.fill(); g.restore();
       // densitatea maxima in ultimul minut, fata de prag
-      const x0 = jum + 16, gx = x0 + 26, gw = L - gx - 4, y = v => sus + h - 4 - v / 5 * (h - 12);
+      if (mob) g.translate(0, sus + h + 18);
+      const x0 = mob ? 0 : jum + 16, gx = x0 + 26, gw = L - gx - 4, y = v => sus + h - 4 - v / 5 * (h - 12);
       g.fillStyle = '#c6cee2'; g.font = '15px "Segoe UI",sans-serif'; g.fillText('Densitatea maximă, ultimul minut (oameni/m²)', x0 + 2, 20);
       g.font = '13px "Segoe UI",sans-serif'; g.lineWidth = 1;
       for (let v = 0; v <= 5; v++) { g.strokeStyle = v === 4 ? '#ff4f7a' : '#ffffff14'; g.beginPath(); g.moveTo(gx, y(v)); g.lineTo(gx + gw, y(v)); g.stroke(); g.fillStyle = v === 4 ? '#ff4f7a' : '#9aa6c3'; g.fillText(v, x0 + 6, y(v) + 4); }
