@@ -1,0 +1,314 @@
+"""Serverul paginilor. Trimite mesajele prin WebSocket, exact ca in contract.
+
+  http://localhost:8766/       lichidul 3D, camera libera     (/?curat = fara panouri, pentru iframe)
+  http://localhost:8766/clip   stanga clipul cu capete si plasa, dreapta fluidul din ACELASI unghi
+  http://localhost:8766/unghi  doar fluidul, din unghiul clipului: pentru ecranul lui Rares (?vedere3d=)
+
+  python server3d.py --de-la 20                                      simularea, fara Redis
+  python server3d.py --de-la 20 --publica                            simularea trimite si points + flow in Redis;
+                                                                     motor.py raspunde cu field, presiune, alerts
+  python server3d.py --redis --feed cam1 --video clip.mp4 --calib calib.json
+        points de la Anne + clipul; ruleaza si motor.py
+        --flux   calculeaza chiar el vitezele din clip si le publica pe "flow" (daca Anne trimite doar puncte)
+"""
+import argparse
+import asyncio
+import json
+import struct
+from collections import deque
+from pathlib import Path
+
+import cv2
+from aiohttp import WSMsgType, web
+
+from comun import CELULA, REDIS, text
+from generator import Multime, mesaje
+from motor import Motor, mesaje_camp
+from vizual import CALIB_SIM, CameraSim, Farneback, alege_calib, citeste_calib, deschide
+
+WEB = Path(__file__).parent / "web"
+CANALE = ("points", "flow", "field", "presiune", "alerts")
+AVANS = 0.35        # s: datele pleaca inaintea cadrului, cat ii ia paginii sa le netezeasca
+clienti = {}        # websocket -> (coada lui, vrea si clipul)
+calibrare = None    # mesajul "calib", trimis primul fiecarui client nou
+
+
+def pune(q, mesaj):
+    """Un client lent pierde mesajele vechi, nu ii incetineste pe ceilalti."""
+    if q.full():
+        q.get_nowait()
+    q.put_nowait(mesaj)
+
+
+def trimite(canal, date):
+    """date e deja text JSON."""
+    for q, _ in clienti.values():
+        pune(q, '{"canal":"%s","date":%s}' % (canal, date))
+
+
+def vrea_clip():
+    return any(c for _, c in clienti.values())
+
+
+def trimite_cadru(t, jpg):
+    for q, clip in clienti.values():
+        if clip:
+            pune(q, struct.pack("<d", t) + jpg)
+
+
+def jpeg(cadru):
+    if cadru.shape[0] > 1080:
+        k = 1080 / cadru.shape[0]
+        cadru = cv2.resize(cadru, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
+    return cv2.imencode(".jpg", cadru, [cv2.IMWRITE_JPEG_QUALITY, 85])[1].tobytes()
+
+
+async def simulare(a):
+    """20 de pasi pe secunda pentru imagine, datele la fiecare al doilea (10 Hz)."""
+    g, m, dt = Multime(), Motor(), 0.05
+    for k in range(100, 0, -1):
+        g.pas(max(0, a.de_la - k * dt), dt)
+    camera = CameraSim(citeste_calib(CALIB_SIM)[0], len(g.rar))
+    ceas, intarziate = asyncio.get_running_loop(), deque()
+    start, i = ceas.time(), 0
+    while True:
+        t = round(a.de_la + i * dt, 3)
+        p, f = mesaje(g, t, dt, t, "sim", 0.03)
+        if i % 2 == 0:
+            m.flux(t, f["vx"], f["vy"])
+            m.puncte(t, p["points"])
+            camp = m.camp()
+            trimite("flow", json.dumps(f))
+            trimite("points", json.dumps(p))
+            if a.publica:
+                pune(a.iesire, (("flow", text(f)), ("points", text(p))))
+            for canal, d in mesaje_camp(m, camp):
+                trimite(canal, json.dumps(d))
+            for al in m.alerte(*camp):
+                trimite("alerts", json.dumps(al, ensure_ascii=False))
+        if vrea_clip():
+            poz = g.anterior.copy()
+            intarziate.append((t, await asyncio.to_thread(lambda: jpeg(camera(poz)))))
+            while intarziate and intarziate[0][0] <= t - AVANS:
+                trimite_cadru(*intarziate.popleft())
+        else:
+            intarziate.clear()
+        i += 1
+        await asyncio.sleep(max(0, start + i * dt - ceas.time()))
+
+
+async def publica(a):
+    """Separat de simulare: daca Redis cade sau e lent, imaginea merge mai departe."""
+    import redis.asyncio as redis
+    r, mers = redis.from_url(a.redis_url, socket_connect_timeout=3, socket_timeout=3), None
+    while True:
+        p = r.pipeline(transaction=False)
+        for canal, mesaj in await a.iesire.get():
+            p.publish(canal, mesaj)
+        try:
+            await p.execute()
+            ok = True
+        except (redis.RedisError, OSError) as e:
+            ok, eroare = False, e
+        if ok != mers:
+            mers = ok
+            print(f"public in {a.redis_url}" if ok else f"Redis nu raspunde: {eroare}", flush=True)
+
+
+async def asculta(a, la_mesaj):
+    import redis.asyncio as redis
+    while True:
+        try:
+            sub = a.r.pubsub(ignore_subscribe_messages=True)
+            await sub.subscribe(*CANALE)
+            print("conectat la Redis", flush=True)
+            async for msg in sub.listen():
+                try:
+                    d = json.loads(msg["data"])
+                    if d.get("feed", a.feed) == a.feed:
+                        la_mesaj(msg["channel"].decode(), d)
+                except (ValueError, AttributeError, KeyError, TypeError) as e:
+                    print(f"mesaj gresit pe {msg['channel'].decode()}: {e!r}", flush=True)
+        except (redis.RedisError, OSError) as e:
+            print(f"Redis: {e}. Reincerc in 2 s.", flush=True)
+            await asyncio.sleep(2)
+
+
+class Clip:
+    """Reda clipul in ritmul in care vin punctele, ca imaginea si datele sa fie de la acelasi moment.
+
+    t din mesaje e secunda din clip. Daca e ora ceasului, primul mesaj e socotit inceputul clipului.
+    """
+
+    def __init__(self, a, calib):
+        self.a = a
+        self.cap, self.fps = deschide(a.video)
+        self.n = max(1, int(self.cap.get(cv2.CAP_PROP_FRAME_COUNT)))
+        self.H, self.forma = citeste_calib(calib)
+        self.pozitie, self.cadru = -1, None
+        self.coada, self.t0, self.ultim, self.cap_redare = deque(), None, None, None
+        self.flux, self.t_flux = None, None
+
+    def mesaj(self, canal, d):
+        if canal == "points":
+            if self.t0 is None:
+                self.t0 = d["t"] if d["t"] > 1e8 else 0.0
+            t = d["t"] - self.t0
+            if self.ultim is not None and not -1 < t - self.ultim < 10:
+                self.coada.clear()                       # clipul a luat-o de la capat
+                self.cap_redare = None
+            self.ultim = t
+        if self.t0 is not None:
+            # pagina primeste t in secunde de clip, la fel ca al cadrelor
+            d = {**d, "t": d["t"] - self.t0}
+            self.coada.append((d["t"], canal, json.dumps(d, ensure_ascii=False)))
+
+    def citeste(self, tinta):
+        if tinta < self.pozitie or tinta > self.pozitie + 60:
+            self.cap.set(cv2.CAP_PROP_POS_FRAMES, tinta)
+            self.pozitie, self.flux = tinta - 1, None
+        while self.pozitie < tinta:
+            ok, c = self.cap.read()
+            self.pozitie += 1
+            self.cadru = c if ok else self.cadru
+        return self.cadru
+
+    def pas(self, t):
+        """Ruleaza pe alt fir: cadrul de la t ca jpeg si, la ~10 Hz, vitezele din clip."""
+        tinta = int(t * self.fps) % self.n
+        if tinta == self.pozitie:
+            return None, None
+        cadru, v = self.citeste(tinta), None
+        if cadru is None:
+            return None, None
+        if self.a.flux:
+            if self.flux is None:
+                self.flux, self.t_flux = Farneback(self.H, self.forma, cadru.shape[1::-1]), None
+            if self.t_flux is None or tinta / self.fps - self.t_flux >= 0.095:
+                dt = tinta / self.fps - self.t_flux if self.t_flux is not None else 1.0
+                v, self.t_flux = self.flux(cadru, dt), tinta / self.fps
+        return jpeg(cadru), v
+
+    async def ruleaza(self):
+        ceas = asyncio.get_running_loop()
+        inainte = ceas.time()
+        while True:
+            await asyncio.sleep(1 / min(self.fps, 30))
+            acum = ceas.time()
+            dt, inainte = acum - inainte, acum
+            if self.ultim is None:
+                continue
+            if self.cap_redare is None or self.ultim - self.cap_redare > 4:
+                self.cap_redare = max(0.0, self.ultim - 0.6)
+            # ramane cu ~0,6 s in urma ultimelor puncte; daca detectia e lenta, incetineste si clipul
+            self.cap_redare += dt * min(max((self.ultim - self.cap_redare) / 0.6, 0), 1.5)
+            t = self.cap_redare
+            while self.coada and self.coada[0][0] <= t + AVANS:
+                _, canal, mesaj = self.coada.popleft()
+                trimite(canal, mesaj)
+            jpg, v = await asyncio.to_thread(self.pas, t)
+            if jpg:
+                trimite_cadru(t, jpg)
+            if v is not None:
+                # null acolo unde camera nu vede solul; NaN nu e JSON valid
+                vx, vy = ([[None if x != x else round(x, 3) for x in r] for r in v[..., k].tolist()] for k in (0, 1))
+                await self.a.r.publish("flow", text(
+                    {"feed": self.a.feed, "t": self.ultim + self.t0, "celula": CELULA, "vx": vx, "vy": vy}))
+
+
+async def ws(cerere):
+    s = web.WebSocketResponse(heartbeat=20, compress=False)
+    await s.prepare(cerere)
+    q = asyncio.Queue(60)
+    if calibrare:
+        q.put_nowait(calibrare)
+    clienti[s] = (q, "clip" in cerere.query)
+
+    async def scrie():
+        while True:
+            x = await q.get()
+            await (s.send_bytes(x) if isinstance(x, bytes) else s.send_str(x))
+
+    sarcina = asyncio.create_task(scrie())
+    try:
+        async for msg in s:
+            if msg.type == WSMsgType.ERROR:
+                break
+    finally:
+        sarcina.cancel()
+        del clienti[s]
+    return s
+
+
+def main():
+    global calibrare
+    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    a.add_argument("--redis", nargs="?", const="", help="live din Redis (optional adresa)")
+    a.add_argument("--feed", default="sim")
+    a.add_argument("--video", help="clipul pe care Anne detecteaza capetele")
+    a.add_argument("--calib", help="calib.json {img_pts, sol_m}")
+    a.add_argument("--calib-feed", help="intrarea din calib.json, daca difera de --feed (ex. ht21-04)")
+    a.add_argument("--flux", action="store_true", help="calculeaza vitezele din clip si le publica pe flow")
+    a.add_argument("--de-la", type=float, default=0)
+    a.add_argument("--port", type=int, default=8766, help="8765 e puntea lui Sebi")
+    a.add_argument("--publica", action="store_true", help="simularea trimite points si flow in Redis")
+    a.add_argument("--retea", action="store_true", help="accesibil si colegilor din retea")
+    a = a.parse_args()
+    if a.video and (a.redis is None or not a.calib):
+        raise SystemExit("--video are nevoie de --redis si de --calib calib.json")
+    if a.publica and a.redis is not None:
+        raise SystemExit("--publica e pentru simulare, fara --redis")
+    if a.calib and a.redis is None:
+        raise SystemExit("--calib are nevoie de --redis")
+    if a.flux and not a.video:
+        raise SystemExit("--flux are nevoie de --video")
+
+    calib, marime, clip = CALIB_SIM, (1280, 720), None
+    if a.video:
+        cap = cv2.VideoCapture(a.video)
+        marime = [int(cap.get(k)) for k in (cv2.CAP_PROP_FRAME_WIDTH, cv2.CAP_PROP_FRAME_HEIGHT)]
+        cap.release()
+        if not all(marime):
+            raise SystemExit(f"nu pot deschide clipul {a.video}")
+        calib = alege_calib(a.calib, a.calib_feed or a.feed, marime)
+        clip = Clip(a, calib)
+    elif a.calib:                       # fara clip: capetele si plasa pe fundal negru, din unghiul camerei
+        calib = alege_calib(a.calib, a.calib_feed or a.feed)
+        marime = calib.get("img_size", (1920, 1080))
+    if a.calib or a.redis is None:
+        calibrare = json.dumps({"canal": "calib", "date": {
+            "img_pts": calib["img_pts"], "sol_m": calib["sol_m"], "latime": marime[0], "inaltime": marime[1]}})
+
+    async def porneste(app):
+        if a.redis is None:
+            treburi = [simulare(a)]
+            if a.publica:
+                a.redis_url, a.iesire = REDIS, asyncio.Queue(3)
+                treburi.append(publica(a))
+        else:
+            import redis.asyncio as redis
+            a.r = redis.from_url(a.redis or REDIS)
+            treburi = [asculta(a, clip.mesaj if clip else
+                               lambda c, d: trimite(c, json.dumps(d, ensure_ascii=False)))]
+            if clip:
+                treburi.append(clip.ruleaza())
+        app["treburi"] = [asyncio.create_task(x) for x in treburi]
+        for x in app["treburi"]:
+            x.add_done_callback(lambda s: s.cancelled() or s.result())
+
+    async def pagina(_):
+        return web.FileResponse(WEB / "index.html")
+
+    async def fara_cache(_, raspuns):
+        raspuns.headers["Cache-Control"] = "no-cache"      # altfel browserul tine fluid.js vechi dupa o modificare
+
+    app = web.Application()
+    app.on_response_prepare.append(fara_cache)
+    app.on_startup.append(porneste)
+    app.add_routes([web.get("/", pagina), web.get("/clip", pagina), web.get("/unghi", pagina), web.get("/ws", ws), web.static("/", WEB)])
+    print(f"http://localhost:{a.port}   si   http://localhost:{a.port}/clip", flush=True)
+    web.run_app(app, host="0.0.0.0" if a.retea else "127.0.0.1", port=a.port, print=None)
+
+
+if __name__ == "__main__":
+    main()

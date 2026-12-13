@@ -1,0 +1,6 @@
+# doar pentru detectie live (placa NVIDIA). Torch cu CUDA:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+-r requirements.txt
+torch
+torchvision
+ultralytics

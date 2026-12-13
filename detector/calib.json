@@ -1,0 +1,11 @@
+{
+  "_nota": "CIORNĂ de la Mada (anne_extra/calibrare/CALIBRARE.md): metrii vin din mărimea capetelor și o înclinare presupusă a camerei, nu din măsurători pe sol (±20% pe x, ±40% pe y). Se înlocuiește cu calib.json de la Rareș.",
+  "feeds": [
+    {"feed": "cam1", "img_size": [1920, 1080],
+     "img_pts": [[700, 980], [1500, 1000], [1750, 200], [1150, 200]],
+     "sol_m":   [[0.0, 0.0], [5.61, -0.24], [10.49, 14.56], [3.92, 14.56]]},
+    {"feed": "ht21-04", "img_size": [1920, 1080],
+     "img_pts": [[300, 1000], [1500, 1000], [1700, 250], [800, 250]],
+     "sol_m":   [[0.0, 0.0], [5.6, 0.0], [8.05, 6.37], [2.0, 6.37]]}
+  ]
+}

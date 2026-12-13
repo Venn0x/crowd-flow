@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Mulțimea ca fluid</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#04060c;color:#e9edf7;font:15px/1.45 "Segoe UI",system-ui,sans-serif;overflow:hidden}
+canvas{display:block;touch-action:none}
+.hud{position:fixed;pointer-events:none;text-shadow:0 1px 12px #04060c}
+#cifre{left:28px;top:24px;display:flex;gap:40px}
+#cifre b{display:block;font-size:46px;font-weight:600;line-height:1.05;font-variant-numeric:tabular-nums;transition:color .5s}
+#cifre span{color:#9aa6c3}
+#cifre .peste{color:#ff8a5c}
+#alerte{right:28px;top:28px;width:330px;display:grid;gap:14px}
+.al{border-left:3px solid var(--c);padding-left:14px;animation:intra .6s cubic-bezier(.2,.8,.2,1)}
+.al b{color:var(--c);font-size:17px}
+.al p{margin:2px 0 0;color:#c6cee2;font-size:14px}
+@keyframes intra{from{opacity:0;transform:translateX(24px)}}
+#legenda{left:28px;bottom:26px;width:360px}
+#legenda i{display:block;height:8px;border-radius:4px;margin:6px 0 4px}
+#legenda div{display:flex;justify-content:space-between;color:#9aa6c3;font-size:13px;font-variant-numeric:tabular-nums}
+#taste{right:28px;bottom:24px;display:flex;gap:8px;pointer-events:auto}
+#taste button{font:inherit;font-size:14px;color:#9aa6c3;background:#0d1424cc;border:1px solid #24304d;border-radius:8px;padding:8px 13px;cursor:pointer}
+#taste button[aria-pressed=true]{color:#fff;border-color:#5d7fd6}
+#taste button:focus-visible{outline:2px solid #8fb0ff;outline-offset:2px}
+#stare{left:50%;top:50%;transform:translate(-50%,-50%);color:#9aa6c3;font-size:18px;transition:opacity .6s}
+#eticheta{left:0;top:0;font-weight:600;font-size:17px;padding:3px 12px;border-radius:7px;background:var(--c);color:#0a0605;text-shadow:none;opacity:0;transition:opacity .4s}
+.curat #cifre,.curat #alerte,.curat #legenda,.curat #taste{display:none}
+@media(max-width:1000px){
+#cifre{gap:24px;top:16px;left:18px}#cifre b{font-size:34px}
+#alerte{left:18px;right:18px;top:124px;width:auto}.al:nth-child(n+2){display:none}
+#legenda{left:18px;bottom:78px}#taste{left:18px;right:auto;bottom:18px;flex-wrap:wrap}
+}
+.eticheta-panou{position:fixed;display:none;font-size:15px;color:#c6cee2;pointer-events:none}
+.split .eticheta-panou{display:block}
+#mod{right:18px;top:60px;color:#9aa6c3;font-size:13px}
+.split canvas{position:fixed;border-radius:10px}
+.split #cifre{top:calc(var(--jos) + 26px)}
+.split #alerte{top:calc(var(--jos) + 28px);right:24px;width:calc(50vw - 36px);grid-template-columns:1fr 1fr}
+.split .al:nth-child(n+3){display:none}
+.split #legenda{left:calc(50vw - 400px);top:calc(var(--jos) + 26px);bottom:auto;width:340px}
+.split #taste{left:24px;right:auto;bottom:20px}
+@media(max-width:1350px){.split #legenda{left:24px;top:calc(var(--jos) + 150px)}}
+.split #strat{border-radius:10px;pointer-events:none}
+#clipuri{position:fixed;left:16px;right:16px;top:12px;display:flex;gap:8px;flex-wrap:wrap;z-index:2}
+#clipuri:empty{display:none}
+#clipuri{align-items:center;gap:14px}
+#clipuri b{font-weight:600;font-size:17px;white-space:pre}
+#clipuri button{font:inherit;font-weight:600;color:#fff;background:#2f55c8;border:0;border-radius:8px;padding:8px 18px;cursor:pointer;margin-left:auto}
+#clipuri button:hover{background:#3d66e0}#clipuri button:disabled{background:#24304d;cursor:wait}
+#clipuri button:focus-visible{outline:2px solid #8fb0ff;outline-offset:2px}
+#fasii{display:none}
+.aplicatie #fasii{position:fixed;top:calc(var(--jos) + 16px);bottom:14px;display:flex;gap:12px;overflow:hidden}
+#fasii figure{margin:0;height:100%;display:flex;flex-direction:column;flex:0 0 auto;width:calc((100% - 60px) / 6)}
+.split #fasii canvas{position:static;display:block;box-sizing:border-box;width:100%;min-height:0;flex:1;object-fit:cover;border:3px solid #ff2d3f;border-radius:8px}
+#fasii #plan{border:0;border-radius:0;height:100%}
+#fasii figcaption{font-size:14px;line-height:1.3;color:#c6cee2;padding-top:6px;height:26px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#fasii b{color:#fff;margin-right:8px}
+.aplicatie #legenda,.aplicatie #taste{display:none}
+.aplicatie #cifre{position:static;display:flex;gap:26px;margin-left:24px;text-shadow:none}
+.aplicatie #cifre[hidden]{display:none}
+.aplicatie #cifre div{display:flex;align-items:baseline;gap:8px}
+.aplicatie #cifre b{font-size:22px;font-weight:600}
+.aplicatie #cifre .peste{color:#ffb13d}
+.aplicatie #alerte{left:16px;right:16px;width:auto}
+#clipuri #deschide{margin-left:auto;background:#0d1424;border:1px solid #24304d;font-weight:400}
+#clipuri #deschide+button{margin-left:0}
+#nrist{color:#9aa6c3}
+#istoric{display:none}
+.cu-istoric #istoric{position:fixed;top:60px;right:16px;bottom:14px;width:330px;display:flex;flex-direction:column;background:#0a0f1c;border:1px solid #24304d;border-radius:10px;padding:14px;z-index:5}
+#istoric header{display:flex;font-weight:600;margin-bottom:12px}
+#goleste{margin-left:auto;font:inherit;font-weight:400;font-size:13px;color:#9aa6c3;background:none;border:0;cursor:pointer}
+#goleste:hover{color:#fff}
+#fara{color:#9aa6c3;margin:0}
+#ist{list-style:none;margin:0;padding:0;display:grid;gap:10px;overflow-y:auto;align-content:start;scrollbar-width:thin;scrollbar-color:#24304d transparent}
+#ist li{display:flex;gap:12px;align-items:center;font-size:13px;color:#9aa6c3}
+#ist img{width:58px;height:70px;object-fit:cover;border-radius:6px;flex:none}
+#ist b{display:block;color:#e9edf7;font-size:14px}#ist span{display:block}
+</style>
+<script type="importmap">{"imports":{"three":"/vendor/three.module.js","three/addons/":"/vendor/jsm/"}}</script>
+</head>
+<body>
+<div class="hud" id="cifre">
+  <div><span>Densitate maximă</span><b id="vrho">–</b><span>oameni/m², prag 4</span></div>
+  <div><span>Presiune maximă</span><b id="vp">–</b><span>1/s², prag 0,02</span></div>
+</div>
+<div class="hud" id="alerte" aria-live="polite"></div>
+<div class="hud" id="legenda">Culoarea: presiunea (1/s²). Cât de strânse sunt capetele și plasa: densitatea.<i></i><div><span>0</span><span>0,02</span><span>0,04</span><span>0,1</span><span>0,2</span></div></div>
+<div class="hud" id="taste"></div>
+<div class="hud" id="eticheta"></div>
+<div class="eticheta-panou" id="et1">Video</div>
+<div class="eticheta-panou" id="et2">Fluid</div>
+<div id="clipuri"></div>
+<div id="fasii"></div>
+<section id="istoric"><header>Istoric<button id="goleste">Golește</button></header><p id="fara">Nimic încă.</p><ul id="ist"></ul></section>
+<span id="nrist"></span>
+<div class="hud" id="stare">Aștept date…</div>
+<script type="module" src="/fluid.js"></script>
+</body>
+</html>
