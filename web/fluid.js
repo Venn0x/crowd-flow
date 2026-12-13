@@ -88,7 +88,9 @@ function marimeClip() {
     compozitor.setSize(w, h);
     return;
   }
-  const g = 16, sus = calib.clipuri ? 92 : 44;
+  // antetul poate trece pe doua randuri: filmarile incep mereu sub el
+  const g = 16, sus = calib.clipuri ? Math.max(92, $('clipuri').offsetHeight + 12 + 38) : 44;
+  document.body.style.setProperty('--sus', sus + 'px');
   let w = (innerWidth - 3 * g) / 2, h = w / raport;
   const loc = calib.clipuri ? 270 : 170;
   if (h > innerHeight - sus - loc) { h = innerHeight - sus - loc; w = h * raport; }
@@ -117,6 +119,7 @@ function marime() {
   compozitor.setSize(innerWidth, innerHeight);
 }
 addEventListener('resize', marime);
+new ResizeObserver(() => { if (calib && stanga) marimeClip(); }).observe($('clipuri'));   // cifrele si butoanele schimba inaltimea antetului
 marime();
 let mediu = 16.7, lucru = 0, lucruMediu = 0, schimbat = 0, plafon = -1, plafonT = 0;   // plafon: treapta la care nu a tinut pasul
 function adapteaza(t, dt) {
