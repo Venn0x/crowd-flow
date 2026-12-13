@@ -6,6 +6,7 @@
 // Grilele vin binar ("GRIL", vezi server3d.grile) sau JSON (varianta pe Redis); pleaca la pagina ca Float32Array cu NaN.
 //
 // Spre pagina: {tip: 'json'|'grila'|'cadru'|'pong'|'sarit', ...}. Momentele (?masoara) sunt ms de la 1970.
+// La "points", lista de perechi devine d.xy = Float32Array [x0, y0, x1, y1, ...].
 
 const ep = () => performance.timeOrigin + performance.now();
 const TIPURI = { u8: [Uint8Array, 255], u16: [Uint16Array, 65535], i16: [Int16Array, -32768] };
@@ -33,6 +34,7 @@ function primit(x, r0) {
     if (m.canal === '_pong') return postMessage({ tip: 'pong', ...m.date, ta: r0 });
     const mom = m.m ? { v: m.m, r0, p1, oct: x.length } : null;
     if (GRILE_JSON[m.canal]) return dinJson(m.canal, m.date, mom);
+    if (m.canal === 'points') return puncte(m.date, mom);
     return postMessage({ tip: 'json', canal: m.canal, date: m.date, mom });
   }
   const dv = new DataView(x), tip = String.fromCharCode(...new Uint8Array(x, 0, 4)), n = dv.getUint32(4, true);
@@ -90,6 +92,15 @@ function dinJson(canal, d, mom) {      // {densitate: [[...]]} -> Float32Array, 
     delete antet[k];
   }
   trimiteGrila(canal, antet, grile, mom);
+}
+// Simularea are ~2400 de oameni: ca lista de perechi, copierea spre pagina ar face 2400 de obiecte pe firul paginii.
+// Pleaca ca un singur Float32Array [x0, y0, x1, y1, ...], mutat, nu copiat.
+function puncte(d, mom) {
+  const p = d.points ?? d.pts ?? [], xy = new Float32Array(2 * p.length);
+  for (let i = 0; i < p.length; i++) { xy[2 * i] = p[i][0]; xy[2 * i + 1] = p[i][1]; }
+  delete d.points; delete d.pts; d.xy = xy;
+  if (mom) mom.p1 = ep();
+  postMessage({ tip: 'json', canal: 'points', date: d, mom }, [xy.buffer]);
 }
 function trimiteGrila(canal, antet, grile, mom) {
   if (mom) mom.p1 = ep();
