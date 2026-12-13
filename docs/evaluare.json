@@ -1,6 +1,6 @@
 {
- "commit": "ce5eff3",
- "data": "2026-12-13T03:16",
+ "commit": "707ff36",
+ "data": "2026-12-13T03:34",
  "sim densitate info": {
   "median_s": 20.25,
   "min_s": 20.1,
@@ -49,11 +49,11 @@
  },
  "total Semnul timpuriu „valuri”, filmări dense (ρ max ≥ 3/m²)": {
   "minute": 14.345,
-  "episoade": 20,
-  "pe_ora": 83.65284071104914,
+  "episoade": 18,
+  "pe_ora": 75.28755663994423,
   "ic95": [
-   51.097328346060415,
-   129.19502782575643
+   44.62017754088335,
+   118.98679791228156
   ]
  },
  "total Semnul timpuriu „valuri”, filmări rare (ρ max < 3/m²)": {
@@ -77,14 +77,14 @@
  },
  "false Lyon, densitate mare": {
   "minute": 14.345,
-  "alarme": 20,
-  "pe_ora": 83.65284071104914,
+  "alarme": 18,
+  "pe_ora": 75.28755663994423,
   "ic95": [
-   51.097328346060415,
-   129.19502782575643
+   44.62017754088335,
+   118.98679791228156
   ],
   "tipuri": {
-   "valuri atentie": 20
+   "valuri atentie": 18
   }
  },
  "false Lyon, densitate mică (ρ max < 3/m²)": {

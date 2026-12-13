@@ -56,4 +56,14 @@ Rulate pe 13.12, cu `redis_local.py`, `motor.py --hz 40` și `lyon.py --viteza 4
 | LargeView_zoom_O | 3,44/m² | 0,37 1/s² | 0 | 3 × `valuri`, atenție (s 12,8, 18,3, 20,8) |
 | TopView_2B | 4,32/m² | 0,66 1/s² | 3 | 12 × `valuri`, atenție (prima la s 72,4) |
 
-**De verificat cu Mihai:** pe TopView_2B grila `presiune` ajunge la `risc` 3, dar nu pleacă nicio alertă de presiune. Poate fi pragul de arie sau de durată, sau viteza de redare de 4×.
+**De ce TopView_2B are risc 3 fără alertă de presiune** (verificat cu `diagnoza.py --feed lyon`, în timp real, `motor.py` la 10 Hz):
+
+```
+Regula: pata de minimum 1 m², tinuta 1 s.
+  info     cea mai mare pata  0.25 m² (s 103.1), peste arie cel mult  0.0 s  ->  pata prea mica
+  atentie  cea mai mare pata  0.25 m² (s 103.1), peste arie cel mult  0.0 s  ->  pata prea mica
+  critic   cea mai mare pata  0.25 m² (s 103.1), peste arie cel mult  0.0 s  ->  pata prea mica
+Alerte primite: 12 x valuri atentie
+```
+
+Riscul a fost într-o singură celulă (0,25 m²), sub minimul de 1 m², deci regula de arie a oprit alerta, cum trebuie. În timp real au ieșit aceleași 12 mesaje `valuri` ca la 4×. Ele sunt 5 episoade (o alertă și retrimiterile ei la 5 s), numărate în [EVALUARE.md](EVALUARE.md).

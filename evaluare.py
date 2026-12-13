@@ -33,7 +33,7 @@ import detectii
 from comun import CELULA, densitate
 from generator import Multime, flux_pe_grid, mesaje
 from lyon import citeste, gaseste, pe_pas_fix, viteze
-from motor import Motor
+from motor import REPETARE, Motor
 from vizual import citeste_calib, proiecteaza
 
 AICI = Path(__file__).parent
@@ -152,12 +152,20 @@ def lyon(secventa, date):
 
 
 def episoade(alerte):
-    """Mesajele aceleiași zone (același tip și nivel, centre apropiate, la sub EPISOD s) sunt un episod."""
+    """Un episod = o alertă și retrimiterile ei. Motorul retrimite o alertă care continuă la REPETARE (5 s), iar
+    zona ei se mută puțin între timp; deci un mesaj de același tip și nivel, venit la 5 s după altul și la
+    câțiva metri de el, e o retrimitere. Altfel, același tip și nivel, centre apropiate, la sub EPISOD s."""
     ep = []
+
+    def aceeasi(e, a, z):
+        dt, d = a["t"] - e["ultim"], np.hypot(e["x"] - z["x"], e["y"] - z["y"])
+        r = max(e["raza"], z["raza"])
+        return e["tip"] == a["tip"] and e["nivel"] == a["nivel"] and (
+            (REPETARE - 0.1 <= dt <= REPETARE + 0.6 and d < r + 2.5) or (0 <= dt <= EPISOD and d < r + 1))
+
     for a in alerte:
         z = a["zona"]
-        e = next((e for e in ep if e["tip"] == a["tip"] and e["nivel"] == a["nivel"] and a["t"] - e["ultim"] <= EPISOD
-                  and np.hypot(e["x"] - z["x"], e["y"] - z["y"]) < max(e["raza"], z["raza"]) + 1), None)
+        e = next((e for e in ep if aceeasi(e, a, z)), None)
         if e is None:
             ep.append({"tip": a["tip"], "nivel": a["nivel"], "inceput": a["t"], "ultim": a["t"],
                        "x": z["x"], "y": z["y"], "raza": z["raza"], "mesaje": 1})
@@ -196,7 +204,7 @@ def main():
     brute, sectiuni, rez = [], [], {"commit": commit(), "data": datetime.now().isoformat(timespec="minutes")}
 
     def noteaza(sursa, alerte):
-        brute.extend({"sursa": sursa, **al} for al in alerte)
+        brute.extend({**al, "filmare": sursa} for al in alerte)     # "sursa" din alertă e articolul; filmarea are câmpul ei
 
     if "sim" in a.doar:
         rand = []
