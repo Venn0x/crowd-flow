@@ -40,7 +40,7 @@ web/fluid.js        pagina: filmarea, fluidul (three.js), planul, graficul
 | `probe.py` | aplicația și lista de filmări (`CLIPURI`) |
 | `server3d.py` | WebSocket, JPEG, simularea, varianta pe Redis (port 8766) |
 | `web/` | pagina și fluidul 3D |
-| `motor.py` | densitatea, presiunea (Helbing 2007), alertele |
+| `motor.py` | densitatea, debitul, presiunea (Helbing 2007), alertele. Schema lor: [docs/ALERTE.md](docs/ALERTE.md) |
 | `agresiv.py` | schelete și regula pentru îmbrânceli |
 | `generator.py` | mulțimea simulată |
 | `calibreaza.py`, `calib_clipuri.json` | scara în metri, din dungile trecerii de pietoni |

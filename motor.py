@@ -4,13 +4,16 @@
   flow      {feed, t, celula: 0.5, vx: [[...]], vy: [[...]]}     m/s
   field     {feed, t, celula: 0.5, densitate: [[...]]}           oameni/m2
   presiune  {feed, t, celula: 0.5, presiune: [[...]], risc: [[0..3]]}   1/s2
-  alerts    {t, feed, nivel: info|atentie|critic, tip, celula: [i, j], valoare, mesaj}
+  alerts    {t, feed, nivel: info|atentie|critic, tip: densitate|valuri|presiune, celula: [i, j], valoare, mesaj,
+             zona, rho, J, Var, P, prag, trend, formula, sursa}          campurile noi: docs/ALERTE.md
             celula e locul cel mai grav: densitate[i][j], deci i = rand (y), j = coloana (x)
 
 Formulele, pentru fiecare celula de 0,5 m:
   densitatea   rho = suma oamenilor din jur, ponderati gaussian, pe m2             [1/m2]
   varianta     Var = <|v|^2> - |<v>|^2, media <> pe vecini (~1 m) si pe ultimele 2 s [m2/s2]
   presiunea    P   = rho * Var   (Helbing, Johansson, Al-Abideen 2007)              [1/s2]
+  debitul      J   = rho * |<v>|, aceeasi medie <>                                  [oameni/(m s)]
+  valuri       rho creste in timp ce J scade si ajunge sub 0,8: primul semn, inainte de presiune (acelasi articol)
 
   python motor.py                     # redis local
   python motor.py --redis redis://IP:6379/0
@@ -36,6 +39,8 @@ class Praguri:
     rho_extrem: float = 9.0  # alegerea noastra
     p: float = 0.02          # Helbing 2007: de aici incepe turbulenta multimii
     p_mare: float = 0.04     # alegerea noastra: dublul pragului
+    j: float = 0.8           # oameni/(m s), Helbing 2007: sub atat au aparut valurile stop-and-go
+    rho_valuri: float = 2.0  # alegerea noastra: sub 2/m2 un debit mic inseamna doar ca e loc
 
 
 FEREASTRA = 2.0       # s, pentru varianta vitezei
@@ -43,7 +48,13 @@ CELULE_MIN = 4        # o zona de alerta are cel putin 1 m2
 CONFIRMARE = 1.0      # s, cat trebuie sa tina pragul inainte de alerta
 REPETARE = 5.0        # s, la cat se retrimite o alerta care continua
 UITARE = 3.0          # s, dupa cat timp sub prag se inchide o alerta
+TREND = 15.0          # s, fereastra pe care se masoara trendul lui rho, J si P
+TREND_MIN = 8.0       # s, sub atat nu avem destul istoric
+PANTA_RHO = 0.02      # oameni/m2 pe secunda, cat trebuie sa creasca ca sa nu fie zgomot
 FORMA_IMPLICITA = (26, 48)
+HELBING = "Helbing, Johansson, Al-Abideen, Phys. Rev. E 75, 046109 (2007)"
+GU = "Gu et al., Nature 638 (2025)"
+FRUIN = "Fruin (1993)"
 NIVELURI = {1: "info", 2: "atentie", 3: "critic"}
 
 
@@ -70,7 +81,8 @@ class Motor:
 
     def reset(self):
         self.t = None
-        self.rhos, self.fluxuri, self.active = deque(), deque(), []
+        self.rhos, self.fluxuri, self.active, self.valuri = deque(), deque(), [], []
+        self.istoric, self.J = deque(), np.zeros(self.forma)      # (t, rho, J, P) la 0,5 s
         self.in_afara = 0.0
 
     def _timp(self, t):
@@ -93,6 +105,7 @@ class Motor:
             self.forma = v.shape[1:]
             self.rhos.clear()
             self.fluxuri.clear()
+            self.istoric.clear()
         self.fluxuri.append((t, v))
 
     def camp(self):
@@ -105,7 +118,7 @@ class Motor:
         # media pe ultima secunda: un cap ratat intr-un cadru nu face harta sa palpaie
         ultim = self.rhos[-1][0]
         rho = np.mean([m for t, m in self.rhos if t >= ultim - 1], axis=0)
-        var = np.zeros(self.forma)
+        var, self.J = np.zeros(self.forma), np.zeros(self.forma)
         if len(self.fluxuri) > 1:
             v = np.stack([v for _, v in self.fluxuri])          # timp x 2 x ny x nx
             bun = np.isfinite(v).all(1)
@@ -118,7 +131,12 @@ class Motor:
             ok = (s0 > 1e-6) & (rho > 0.5)
             s0 = np.where(ok, s0, 1)
             var = np.where(ok, np.maximum(s2 / s0 - ((s1 / s0) ** 2).sum(0), 0), 0)
+            self.J = np.where(ok, rho * np.hypot(*(s1 / s0)), 0)
         p = rho * var
+        if len(self.fluxuri) > 1 and (not self.istoric or self.t - self.istoric[-1][0] >= 0.5):
+            self.istoric.append((self.t, rho, self.J, p))
+            while self.istoric[0][0] < self.t - TREND:
+                self.istoric.popleft()
         return rho, var, p, nivel_risc(rho, p, self.pr)
 
     def zone(self, rho, var, p, risc):
@@ -152,24 +170,84 @@ class Motor:
                   f"{ro(prag, 2)}) = densitate × varianța vitezei {ro(z['var'], 4)} m²/s²")
         return s + f", pe {ro(z['arie'], 1)} m²"
 
+    def pante(self):
+        """Panta lui rho, J si P pe celula, pe secunda (regresie liniara pe TREND s), sau None daca istoricul e scurt."""
+        if len(self.istoric) < 5 or self.istoric[-1][0] - self.istoric[0][0] < TREND_MIN:
+            return None
+        t = np.array([x[0] for x in self.istoric])
+        t = t - t.mean()
+        return [np.tensordot(t, np.stack([x[k] for x in self.istoric]), 1) / (t @ t) for k in (1, 2, 3)]
+
+    def zone_valuri(self, rho, var, p, _):
+        """Primul semn: vin tot mai multi (rho creste) si trec tot mai putini (J a scazut sub prag)."""
+        pante = self.pante()
+        if pante is None:
+            return
+        varf = np.max([x[2] for x in self.istoric], axis=0)
+        m = ((rho >= self.pr.rho_valuri) & (self.J < self.pr.j) & (varf >= self.pr.j)
+             & (pante[0] > PANTA_RHO) & (pante[1] < 0))
+        pete, n = label(m, structure=np.ones((3, 3)))
+        for k in range(1, n + 1):
+            z = pete == k
+            iy, ix = np.nonzero(z)
+            if len(ix) < CELULE_MIN:
+                continue
+            vf = np.unravel_index(np.argmin(np.where(z, pante[1], np.inf)), z.shape)     # unde scade J cel mai repede
+            arie = len(ix) * CELULA**2
+            yield {"x": (ix.mean() + .5) * CELULA, "y": (iy.mean() + .5) * CELULA, "r": np.sqrt(arie / np.pi), "sev": 2,
+                   "arie": arie, "tip": "valuri", "celula": [int(vf[0]), int(vf[1])], "rho": rho[vf], "var": var[vf], "p": p[vf]}
+
+    def mesaj(self, z, sev):
+        """Alerta asa cum pleaca pe "alerts": tot ce trebuie ca sa fie refacuta cu pixul, din numerele din ea."""
+        pr, c = self.pr, tuple(z["celula"])
+        rho, var, p, J = float(z["rho"]), float(z["var"]), float(z["p"]), float(self.J[c])
+        viteza = J / rho if rho else 0.0
+        if z["tip"] == "valuri":
+            valoare, prag, sursa = round(J, 2), ("J", "<", pr.j, "oameni/(m·s)"), HELBING
+            formula = f"J = ρ · |⟨v⟩| = {ro(rho, 2)} × {ro(viteza, 2)} = {ro(J, 2)} oameni/(m·s)"
+        elif z["tip"] == "presiune":
+            valoare, prag, sursa = round(p, 4), ("P", ">=", pr.p_mare if p >= pr.p_mare else pr.p, "1/s²"), HELBING
+            formula = f"P = ρ · Var = {ro(rho, 2)} × {ro(var, 4)} = {ro(p, 3)} 1/s²"
+        else:
+            nivel = max(x for x in (pr.rho, pr.rho_mare, pr.rho_extrem) if x <= max(rho, pr.rho))
+            valoare, prag, sursa = round(rho, 2), ("rho", ">=", nivel, "oameni/m²"), GU if nivel == pr.rho else FRUIN
+            formula = f"ρ = {ro(rho, 2)} oameni/m², media pe ~1 m în jur"
+        trend, pante = None, self.pante()
+        if pante:
+            trend = {"secunde": round(self.istoric[-1][0] - self.istoric[0][0], 1),
+                     "rho_pe_s": round(float(pante[0][c]), 4), "J_pe_s": round(float(pante[1][c]), 4), "P_pe_s": round(float(pante[2][c]), 5)}
+        text_ = self.motiv(z) if z["tip"] != "valuri" else (
+            f"densitatea crește cu {ro(60 * trend['rho_pe_s'], 1)} oameni/m² pe minut, iar debitul a scăzut la "
+            f"{ro(J, 2)} oameni/(m·s) (sub pragul {ro(pr.j, 1)}), pe {ro(z['arie'], 1)} m²")
+        return {"t": self.t, "feed": self.feed, "nivel": NIVELURI[sev], "tip": z["tip"], "celula": z["celula"],
+                "valoare": valoare, "mesaj": text_,
+                "zona": {"x": round(float(z["x"]), 2), "y": round(float(z["y"]), 2), "raza": round(float(z["r"]), 2), "arie": round(float(z["arie"]), 2)},
+                "rho": round(rho, 2), "J": round(J, 2), "Var": round(var, 4), "P": round(p, 4),
+                "prag": dict(zip(("marime", "semn", "valoare", "unitate"), prag)), "trend": trend, "formula": formula, "sursa": sursa}
+
     def alerte(self, *camp):
-        """Alertele noi: cand pragul tine CONFIRMARE s, cand severitatea creste, apoi la REPETARE s."""
-        out = []
-        for z in self.zone(*camp):
-            a = next((a for a in self.active if np.hypot(a["x"] - z["x"], a["y"] - z["y"])
+        """Toate alertele noi: densitatea si presiunea, apoi valurile."""
+        out = self._alerte(list(self.zone(*camp)), "active")
+        grave = [a for a in self.active if a["sev"] >= 2]       # unde e deja turbulenta, semnul timpuriu nu mai spune nimic
+        noi = [z for z in self.zone_valuri(*camp) if all(np.hypot(a["x"] - z["x"], a["y"] - z["y"]) > a["r"] for a in grave)]
+        return out + self._alerte(noi, "valuri")
+
+    def _alerte(self, zone, lista):
+        """Cand pragul tine CONFIRMARE s, cand severitatea creste, apoi la REPETARE s."""
+        out, active = [], getattr(self, lista)
+        for z in zone:
+            a = next((a for a in active if np.hypot(a["x"] - z["x"], a["y"] - z["y"])
                       < max(a["r"], z["r"]) + 1), None)
             if a is None:
                 a = {"din": {}, "trimis": -np.inf, "sev": 0}
-                self.active.append(a)
+                active.append(a)
             a.update(x=z["x"], y=z["y"], r=z["r"], vazut=self.t)
             a["din"] = {s: a["din"].get(s, self.t) for s in range(1, z["sev"] + 1)}
             sev = max((s for s, t0 in a["din"].items() if self.t - t0 >= CONFIRMARE), default=0)
             if sev and sev == z["sev"] and (sev > a["sev"] or self.t - a["trimis"] >= REPETARE):
                 a.update(sev=sev, trimis=self.t)
-                valoare = round(float(z["p"]), 4) if z["tip"] == "presiune" else round(float(z["rho"]), 2)
-                out.append({"t": self.t, "feed": self.feed, "nivel": NIVELURI[sev], "tip": z["tip"],
-                            "celula": z["celula"], "valoare": valoare, "mesaj": self.motiv(z)})
-        self.active = [a for a in self.active if self.t - a["vazut"] < UITARE]
+                out.append(self.mesaj(z, sev))
+        setattr(self, lista, [a for a in active if self.t - a["vazut"] < UITARE])
         return out
 
 

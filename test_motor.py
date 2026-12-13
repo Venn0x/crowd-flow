@@ -46,6 +46,28 @@ for k in range(1000):
             print(f"t={k/10:4.0f}  rho max {rho.max():.2f}  P max {p.max():.4f}  P max sub 4/m2 {p[rho < 4].max():.4f}  celule pe nivel {np.bincount(risc.ravel(), minlength=4)}")
 assert min(x["t"] for x in toate) > 20, "nicio alerta cat e rara"
 assert {x["nivel"] for x in toate} == {"info", "atentie", "critic"}
-assert all(set(x) == {"t", "feed", "nivel", "tip", "celula", "valoare", "mesaj"} for x in toate)
+assert all(set(x) >= {"t", "feed", "nivel", "tip", "celula", "valoare", "mesaj", "zona", "rho", "J", "Var", "P", "prag", "trend", "formula", "sursa"} for x in toate)
 assert max(x["t"] for x in toate) < 95, "se stinge cand multimea se raspandeste"
 print("scenariu: ok")
+def coridor():
+    """Un coridor in care intra tot mai multi: rho urca de la 2 la 6, viteza scade dupa Weidmann. Primul semn trebuie sa apara."""
+    from motor import Motor
+    rng, m, gasit = np.random.default_rng(1), Motor(forma=(16, 60), feed="coridor"), []
+    baza = np.c_[rng.uniform(0, 30, 1440), rng.uniform(0, 8, 1440)]
+    x = 0.0
+    for i in range(600):
+        t = i * 0.1
+        rho = 2 + 4 * min(t / 50, 1)
+        v = 1.34 * (1 - np.exp(-1.913 * (1 / rho - 1 / 5.4))) if rho < 5.4 else 0.0
+        x += v * 0.1
+        n = int(rho * 240)
+        p = np.c_[(baza[:n, 0] + x) % 30, baza[:n, 1]]
+        m.flux(t, np.full((16, 60), v), np.zeros((16, 60)))
+        m.puncte(t, p)
+        gasit += [(a["tip"], a["t"], a["J"], a["rho"]) for a in m.alerte(*m.camp()) if a["tip"] == "valuri"]
+    assert gasit, "semnul timpuriu nu apare in coridor"
+    assert gasit[0][2] < 0.8
+    print(f"coridor: ok, valuri la t={gasit[0][1]:.1f} s, J={gasit[0][2]}, rho={gasit[0][3]}")
+
+
+coridor()
