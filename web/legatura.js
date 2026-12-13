@@ -35,7 +35,7 @@ function primit(x, r0) {
     const mom = m.m ? { v: m.m, r0, p1, oct: x.length } : null;
     if (GRILE_JSON[m.canal]) return dinJson(m.canal, m.date, mom);
     if (m.canal === 'points') return puncte(m.date, mom);
-    return postMessage({ tip: 'json', canal: m.canal, date: m.date, mom });
+    return postMessage({ tip: 'json', canal: m.canal, date: m.date, mom, vechime: m.vechime });   // vechime: alertele reluate la /ws?alerte
   }
   const dv = new DataView(x), tip = String.fromCharCode(...new Uint8Array(x, 0, 4)), n = dv.getUint32(4, true);
   const mom = n ? { v: Array.from({ length: n }, (_, i) => dv.getFloat64(16 + 8 * i, true)), r0, oct: x.byteLength } : null;

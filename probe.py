@@ -349,14 +349,18 @@ def main():
     async def pagina(_):
         return web.FileResponse(S.WEB / "index.html")
 
+    async def alerte(_):
+        return web.FileResponse(S.WEB / "alerte.html")
+
     async def fara_cache(_, r):
         r.headers["Cache-Control"] = "no-cache"
 
     app = web.Application()
     app.on_response_prepare.append(fara_cache)
     app.on_startup.append(porneste)
-    app.add_routes([web.get("/clip", pagina), web.get("/", acasa), web.get("/ws", S.ws), web.post("/alege/{k}", alege), web.static("/", S.WEB)])
-    print(f"http://localhost:{a.port}/clip", flush=True)
+    app.add_routes([web.get("/clip", pagina), web.get("/", acasa), web.get("/alerte", alerte), web.get("/ws", S.ws),
+                    web.post("/alege/{k}", alege), web.static("/", S.WEB)])
+    print(f"http://localhost:{a.port}/clip   alertele explicate: http://localhost:{a.port}/alerte", flush=True)
     web.run_app(app, host="127.0.0.1", port=a.port, print=None)
 
 

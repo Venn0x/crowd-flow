@@ -3,6 +3,7 @@
   http://localhost:8766/       lichidul 3D, camera libera     (/?curat = fara panouri, pentru iframe)
   http://localhost:8766/clip   stanga clipul cu capete si plasa, dreapta fluidul din ACELASI unghi
   http://localhost:8766/unghi  doar fluidul, din unghiul clipului: pentru ecranul lui Rares (?vedere3d=)
+  http://localhost:8766/alerte pentru manageri: fiecare alerta explicata (prag, trend, formula, articol)
 
   python server3d.py --de-la 20                                      simularea, fara Redis
   python server3d.py --de-la 20 --publica                            simularea trimite si points + flow in Redis;
@@ -59,6 +60,10 @@ ETAPE = ("c0", "c1", "cd", "c2", "c3", "c4", "j0", "j1")
 LATIME_VIDEO = 1280     # px: imaginea pleaca spre pagina la cel mult atat; panoul video e cam de 1000 px pe ecran
 CALITATE_JPEG = 80
 INLOCUIBILE = {"cadru", "field", "presiune", "flow", "points", "suspecti"}   # din acestea conteaza doar ultimul
+# Pagina managerilor (/alerte) primeste doar canalele astea, plus ultimele alerte cand se conecteaza,
+# ca sa nu fie goala daca e deschisa dupa ce a inceput alerta.
+CANALE_ALERTE = {"alerts", "calib", "reincarca", "field", "presiune"}
+alerte_recente = deque(maxlen=40)     # (moment(), alerta ca text JSON)
 LIPSA = {"u8": 255, "u16": 65535, "i16": -32768}                             # valoarea care inseamna NaN
 
 
@@ -106,12 +111,14 @@ class Client:
     cadre in loc sa le primeasca pe toate cu intarziere. Alertele, calibrarea si "reincarca" pleaca toate, in ordine.
     """
 
-    def __init__(self, clip, masoara):
-        self.clip, self.masoara = clip, masoara
+    def __init__(self, clip, masoara, doar=None):
+        self.clip, self.masoara, self.doar = clip, masoara, doar
         self.ultime, self.coada, self.semn = {}, deque(maxlen=500), asyncio.Event()
         self.inlocuite = 0
 
     def pune(self, canal, mesaj, m=None):
+        if self.doar and canal not in self.doar:
+            return
         x = (mesaj, moment(), m)
         if canal in INLOCUIBILE:
             if self.ultime.pop(canal, None) is not None:
@@ -134,6 +141,10 @@ class Client:
 def trimite(canal, date, m=None):
     """date e text JSON sau octeti (grile())."""
     s = date if isinstance(date, bytes) else '{"canal":"%s","date":%s}' % (canal, date)
+    if canal == "alerts":
+        alerte_recente.append((moment(), date))
+    elif canal == "reincarca":
+        alerte_recente.clear()                           # alt clip: alertele vechi nu mai sunt despre ce se vede
     for c in clienti.values():
         c.pune(canal, s, m)
 
@@ -378,14 +389,23 @@ class Clip:
 
 
 async def ws(cerere):
-    """/ws?clip=1 primeste si cadrele. Cu &masoara=1: momentele etapelor, ping-uri pentru ceas, raport pe secunda."""
+    """/ws?clip=1 primeste si cadrele. Cu &masoara=1: momentele etapelor, ping-uri pentru ceas, raport pe secunda.
+
+    /ws?alerte=1 (pagina managerilor): doar CANALE_ALERTE, iar la conectare ultimele alerte, fiecare cu
+    "vechime" (secunde de cand a plecat) langa "date".
+    """
     s = web.WebSocketResponse(heartbeat=20, compress=False)
     await s.prepare(cerere)
     masoara = "masoara" in cerere.query
-    c = Client("clip" in cerere.query, masoara)
+    manageri = "alerte" in cerere.query
+    c = Client("clip" in cerere.query and not manageri, masoara, CANALE_ALERTE if manageri else None)
     stat = Statistici(c)
     if calibrare:
         c.pune("calib", calibrare)
+    if manageri:
+        acum = moment()
+        for t, a in alerte_recente:
+            c.pune("alerts", '{"canal":"alerts","date":%s,"vechime":%.1f}' % (a, acum - t))
     clienti[s] = c
 
     async def scrie():
@@ -488,14 +508,18 @@ def main():
     async def pagina(_):
         return web.FileResponse(WEB / "index.html")
 
+    async def alerte(_):
+        return web.FileResponse(WEB / "alerte.html")
+
     async def fara_cache(_, raspuns):
         raspuns.headers["Cache-Control"] = "no-cache"      # altfel browserul tine fluid.js vechi dupa o modificare
 
     app = web.Application()
     app.on_response_prepare.append(fara_cache)
     app.on_startup.append(porneste)
-    app.add_routes([web.get("/", pagina), web.get("/clip", pagina), web.get("/unghi", pagina), web.get("/ws", ws), web.static("/", WEB)])
-    print(f"http://localhost:{a.port}   si   http://localhost:{a.port}/clip", flush=True)
+    app.add_routes([web.get("/", pagina), web.get("/clip", pagina), web.get("/unghi", pagina), web.get("/alerte", alerte),
+                    web.get("/ws", ws), web.static("/", WEB)])
+    print(f"http://localhost:{a.port}   si   http://localhost:{a.port}/clip   alertele explicate: /alerte", flush=True)
     web.run_app(app, host="0.0.0.0" if a.retea else "127.0.0.1", port=a.port, print=None)
 
 
