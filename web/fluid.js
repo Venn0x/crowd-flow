@@ -9,6 +9,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { M as MS } from './masoara.js';     // ?masoara: timpul fiecarei etape, de la server pana pe ecran
 
 const $ = id => document.getElementById(id);
 const CULORI = ['#0b3fb8', '#12a5d8', '#8a5cf0', '#ff4f7a', '#ffb13d'];   // la P = 0, 0.02, 0.04, 0.1, 0.2
@@ -796,12 +797,14 @@ function panouStanga() {
     render: r, strat, detectii: [], tClip: 0,
     suspecti(d) { tClip = d.tc; globuri = d.capete.map(([x, y, q]) => [x, y, Math.min(Math.max(q * .45, 9), 26)]); oameni = d.oameni; },
     plasa(geo) { if (plasa) sc.remove(plasa); plasa = new THREE.Mesh(geo, mat); plasa.frustumCulled = false; plasa.renderOrder = 1; sc.add(plasa); puneCamera(); },
-    async cadru(buf) {
-      const t = new DataView(buf).getFloat64(0, true), nr = ++ultim;
-      const bmp = await createImageBitmap(new Blob([new Uint8Array(buf, 8)], { type: 'image/jpeg' }), { imageOrientation: 'flipY' });   // rasturnat, pentru textura; decupajele il intorc
-      if (nr < afisat) return bmp.close();
+    async cadru(buf, r0) {
+      const { t, start, rec } = MS.cadru(buf, r0), nr = ++ultim, d0 = performance.now();
+      const bmp = await createImageBitmap(new Blob([new Uint8Array(buf, start)], { type: 'image/jpeg' }), { imageOrientation: 'flipY' });   // rasturnat, pentru textura; decupajele il intorc
+      MS.decodat(rec, d0);
+      if (nr < afisat) { MS.aruncat(rec); return bmp.close(); }
       afisat = nr;
       tex.image?.close?.(); tex.image = bmp; tex.flipY = false; tex.needsUpdate = true; sc.background = tex;
+      MS.pus(rec);
       self.tClip = t;
       // detectiile cadrului aratat, nu ultimele sosite: raman lipite de capete
       let bun = null;
@@ -811,7 +814,11 @@ function panouStanga() {
     },
     deseneaza() {
       if (!tex.image && !calib.zoom && self.detectii.length && nx) { arataPuncte(self.detectii.at(-1)); self.detectii.length = 0; }
-      if (nx || calib.zoom) r.render(sc, camera);
+      if (nx || calib.zoom) {
+        const g0 = performance.now();
+        MS.gpu(r); r.render(sc, camera); MS.gpu(r, 'panou video');
+        MS.desenat(g0);
+      }
       const dpr = r.getPixelRatio(), w = r.domElement.width, h = r.domElement.height, k = w / calib.latime;
       if (strat.width !== w || strat.height !== h) { strat.width = w; strat.height = h; }
       g2.clearRect(0, 0, w, h);
@@ -865,13 +872,18 @@ const primeste = {
   alerts: alerta,
 };
 function conecteaza() {
-  const s = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws${CLIP ? '?clip=1' : ''}`);
+  const s = new WebSocket(MS.url(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws${CLIP ? '?clip=1' : ''}`));
   s.binaryType = 'arraybuffer';
   s.onmessage = e => {
-    if (typeof e.data !== 'string') { ultimMesaj = performance.now(); stanga?.cadru(e.data); return; }
-    const m = JSON.parse(e.data); ultimMesaj = performance.now(); primeste[m.canal]?.(m.date);
+    const r0 = performance.now();
+    if (typeof e.data !== 'string') { ultimMesaj = r0; stanga?.cadru(e.data, r0); return; }
+    const m = JSON.parse(e.data), p1 = performance.now(); ultimMesaj = p1;
+    if (m.canal[0] === '_') return MS.control(m.canal, m.date);    // _pong, _server: doar la ?masoara
+    primeste[m.canal]?.(m.date);
+    MS.text(m.canal, e.data.length, m.m, r0, p1, performance.now());
   };
   s.onclose = () => setTimeout(conecteaza, 1000);
+  MS.conectat(s);
 }
 conecteaza();
 
@@ -881,6 +893,7 @@ const alb = new THREE.Color('#bfe0ff'), tmp = new THREE.Color();
 let inainte = performance.now(), vRho = 0, vP = 0;
 function cadru(t) {
   requestAnimationFrame(cadru);
+  MS.bucla(t);
   const dt = Math.min((t - inainte) / 1000, 0.1); inainte = t;
   uniforme.timp.value += dt;
   uniforme.plasa.value += ((arata.plasa ? 1 : 0) - uniforme.plasa.value) * (1 - Math.exp(-dt * 6));
@@ -900,6 +913,7 @@ function cadru(t) {
     $('vrho').textContent = ro(vRho, 1); $('vrho').classList.toggle('peste', vRho >= 4);
     if (calib?.sus) $('vp').textContent = capete.filter(c => c.viu).length;
     else { $('vp').textContent = ro(vP, 3); $('vp').classList.toggle('peste', vP >= 0.02); }
+    MS.parte('netezire + plasă');
 
     const ap = 1 - Math.exp(-dt / 0.25);
     capete = capete.filter(c => c.viu || c.s > 0.02);
@@ -917,6 +931,7 @@ function cadru(t) {
     }
     pasUnde(dt);
     perle.count = n; perle.instanceMatrix.needsUpdate = true;
+    MS.parte('perle + valuri');
 
     if (arata.sageti) {
       n = 0;
@@ -964,9 +979,12 @@ function cadru(t) {
     }
     e.style.opacity = varf ? 1 : 0;
     if (t - ultimMesaj > 3000) { $('stare').textContent = 'Nu mai vin date. Reîncerc…'; $('stare').style.opacity = 1; }
+    MS.parte('linii, trasee, alerte');
   }
-  compozitor.render(dt);
+  MS.gpu(render); compozitor.render(dt); MS.gpu(render, 'fluid');
+  MS.parte('render fluid');
   stanga?.deseneaza();
-  if (planul && nx) { planul.pas(t, vRho); planul.deseneaza(); }
+  MS.parte('panou video');
+  if (planul && nx) { planul.pas(t, vRho); planul.deseneaza(); MS.parte('plan + grafic'); }
 }
 requestAnimationFrame(cadru);

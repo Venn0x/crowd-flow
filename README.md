@@ -26,6 +26,8 @@ server3d.py         coada fiecărui client și WebSocket-ul /ws
 web/fluid.js        pagina: filmarea, fluidul (three.js), planul, graficul
 ```
 
+Cât durează fiecare etapă, pe calculatorul tău: deschide `/clip?masoara` (vezi `docs/MASURATORI.md`).
+
 ## Ce trece prin WebSocket (`/ws?clip=1`)
 
 - **Binar**: 8 octeți `float64` little endian cu `t` (secunda), apoi JPEG-ul.

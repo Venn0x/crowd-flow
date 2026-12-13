@@ -15,6 +15,7 @@ import argparse
 import asyncio
 import json
 import struct
+import time
 from collections import deque
 from pathlib import Path
 
@@ -31,29 +32,82 @@ CANALE = ("points", "flow", "field", "presiune", "alerts")
 AVANS = 0.35        # s: datele pleaca inaintea cadrului, cat ii ia paginii sa le netezeasca
 clienti = {}        # websocket -> (coada lui, vrea si clipul)
 calibrare = None    # mesajul "calib", trimis primul fiecarui client nou
+_BAZA = time.time() - time.perf_counter()
+
+
+def moment():
+    """Secunde de la 1970, cu rezolutia lui perf_counter: time.time() din Python 3.12 pe Windows sare cate 15,6 ms."""
+    return _BAZA + time.perf_counter()
 
 
 def pune(q, mesaj):
     """Un client lent pierde mesajele vechi, nu ii incetineste pe ceilalti."""
     if q.full():
         q.get_nowait()
+        q.aruncate = getattr(q, "aruncate", 0) + 1      # numarate pentru ?masoara
     q.put_nowait(mesaj)
 
 
-def trimite(canal, date):
+# In coada clientului sta (mesaj, cand a intrat, m). m are momentele etapelor (moment()), cele de mai jos.
+# La ?masoara pleaca spre pagina, in aceasta ordine, plus intrarea in coada, iesirea din ea si lungimea ei.
+ETAPE = ("c0", "c1", "cd", "c2", "c3", "c4", "j0", "j1")
+#  c0 incepe citirea cadrului   c1 cadrul e citit   cd detectia si vitezele gata   c2 motorul gata
+#  c3 JPEG-ul gata   c4 bucla a primit rezultatul de pe fir   j0..j1 json.dumps pentru mesajele text
+MAGIC = b"CFM1"         # dupa t, la cadrele cu momente: MAGIC, n (uint32), n x float64, apoi JPEG-ul
+
+
+def trimite(canal, date, m=None):
     """date e deja text JSON."""
+    s, acum = '{"canal":"%s","date":%s}' % (canal, date), moment()
     for q, _ in clienti.values():
-        pune(q, '{"canal":"%s","date":%s}' % (canal, date))
+        pune(q, (s, acum, m))
 
 
 def vrea_clip():
     return any(c for _, c in clienti.values())
 
 
-def trimite_cadru(t, jpg):
+def trimite_cadru(t, jpg, m=None):
+    b, acum = struct.pack("<d", t) + jpg, moment()
     for q, clip in clienti.values():
         if clip:
-            pune(q, struct.pack("<d", t) + jpg)
+            pune(q, (b, acum, m))
+
+
+def cu_momente(x, q0, q1, n, m):
+    """Mesajul cu momentele etapelor lipite: in antetul binar la cadre, ca "m" in plicul JSON la text."""
+    v = [(m or {}).get(k, 0.0) for k in ETAPE] + [q0, q1, float(n)]
+    if isinstance(x, bytes):
+        return x[:8] + MAGIC + struct.pack(f"<I{len(v)}d", len(v), *v) + x[8:]
+    return x[:-1] + ',"m":[%s]}' % ",".join("%.6f" % a for a in v)
+
+
+class Statistici:
+    """Ce vede serverul pentru un client care masoara, pe ultima secunda."""
+
+    def __init__(self, q):
+        self.q, self.aruncate = q, 0
+        self.goleste()
+
+    def goleste(self):
+        self.trimiteri, self.octeti, self.cadre, self.coada_max = [], 0, 0, 0
+
+    def trimis(self, x, n, durata):
+        self.trimiteri.append(durata)
+        self.octeti += len(x)
+        self.cadre += isinstance(x, bytes)
+        self.coada_max = max(self.coada_max, n)
+
+    def raport(self, intarziere_bucla):
+        t = sorted(self.trimiteri) or [0.0]
+        toate = getattr(self.q, "aruncate", 0)
+        d = {"coada": self.q.qsize(), "coada_max": self.coada_max, "aruncate": toate - self.aruncate,
+             "mesaje": len(self.trimiteri), "cadre": self.cadre, "kb": round(self.octeti / 1024),
+             "trimitere_ms": [round(1000 * t[len(t) // 2], 2), round(1000 * t[-1], 2)],
+             "bucla_ms": round(1000 * intarziere_bucla, 1)}
+        self.aruncate = toate
+        self.goleste()
+        return d
 
 
 def jpeg(cadru):
@@ -70,6 +124,13 @@ async def simulare(a):
         g.pas(max(0, a.de_la - k * dt), dt)
     camera = CameraSim(citeste_calib(CALIB_SIM)[0], len(g.rar))
     ceas, intarziate = asyncio.get_running_loop(), deque()
+
+    def imagine(poz):
+        m = {"c0": moment()}
+        c = camera(poz)
+        m["c2"] = moment()
+        return jpeg(c), m | {"c3": moment()}
+
     start, i = ceas.time(), 0
     while True:
         t = round(a.de_la + i * dt, 3)
@@ -87,8 +148,8 @@ async def simulare(a):
             for al in m.alerte(*camp):
                 trimite("alerts", json.dumps(al, ensure_ascii=False))
         if vrea_clip():
-            poz = g.anterior.copy()
-            intarziate.append((t, await asyncio.to_thread(lambda: jpeg(camera(poz)))))
+            jpg, mom = await asyncio.to_thread(imagine, g.anterior.copy())
+            intarziate.append((t, jpg, mom | {"c4": moment()}))
             while intarziate and intarziate[0][0] <= t - AVANS:
                 trimite_cadru(*intarziate.popleft())
         else:
@@ -217,25 +278,53 @@ class Clip:
 
 
 async def ws(cerere):
+    """/ws?clip=1 primeste si cadrele. Cu &masoara=1: momentele etapelor, ping-uri pentru ceas, raport pe secunda."""
     s = web.WebSocketResponse(heartbeat=20, compress=False)
     await s.prepare(cerere)
     q = asyncio.Queue(60)
+    masoara = "masoara" in cerere.query
+    stat = Statistici(q)
     if calibrare:
-        q.put_nowait(calibrare)
+        q.put_nowait((calibrare, moment(), None))
     clienti[s] = (q, "clip" in cerere.query)
 
     async def scrie():
         while True:
-            x = await q.get()
+            x, q0, m = await q.get()
+            if masoara:
+                q1 = moment()
+                x = cu_momente(x, q0, q1, q.qsize(), m)
             await (s.send_bytes(x) if isinstance(x, bytes) else s.send_str(x))
+            if masoara:
+                stat.trimis(x, q.qsize(), moment() - q1)
 
-    sarcina = asyncio.create_task(scrie())
+    async def raporteaza():
+        """O data pe secunda: coada, ce s-a aruncat, cat a durat trimiterea, cat de ocupata e bucla asyncio."""
+        ceas = asyncio.get_running_loop()
+        while True:
+            intarziere = 0.0
+            for _ in range(20):
+                a = ceas.time()
+                await asyncio.sleep(0.05)
+                intarziere = max(intarziere, ceas.time() - a - 0.05)
+            await s.send_str(json.dumps({"canal": "_server", "date": stat.raport(intarziere)}))
+
+    sarcini = [asyncio.create_task(scrie())] + ([asyncio.create_task(raporteaza())] if masoara else [])
     try:
         async for msg in s:
             if msg.type == WSMsgType.ERROR:
                 break
+            if masoara and msg.type == WSMsgType.TEXT:
+                # ping-ul paginii pleaca inapoi imediat, pe langa coada: din el pagina isi aliniaza ceasul cu al serverului
+                try:
+                    tb = json.loads(msg.data).get("ping")
+                except (ValueError, AttributeError):
+                    tb = None
+                if tb is not None:
+                    await s.send_str(json.dumps({"canal": "_pong", "date": {"tb": tb, "ts": moment()}}))
     finally:
-        sarcina.cancel()
+        for x in sarcini:
+            x.cancel()
         del clienti[s]
     return s
 

@@ -185,7 +185,9 @@ class Proba:
         S.calibrare = json.dumps({"canal": "calib", "date": date})
 
     def pas(self):
-        """Un cadru. Intoarce t, jpeg, mesajele care pleaca imediat si cele legate de cadru."""
+        """Un cadru. Intoarce t, jpeg, mesajele care pleaca imediat, cele legate de cadru si momentele etapelor
+        (S.moment(), cheile din server3d.ETAPE)."""
+        mom = {"c0": S.moment()}
         ok, c = self.video.read()
         if not ok:                                       # de la capat; timpul creste mai departe
             self.video.set(cv2.CAP_PROP_POS_FRAMES, 0)
@@ -193,6 +195,7 @@ class Proba:
             self.poz = 0
             self.om.goleste()
             self.flux.anterior, self.flux.urme = None, []
+        mom["c1"] = S.moment()
         t, iute, cu_cadrul = self.k / self.fps, [], []
         if self.det:
             self.det.cadru = self.poz
@@ -208,6 +211,7 @@ class Proba:
             else:
                 px = np.asarray(self.cap.detect(c), float).reshape(-1, 2)
                 v = self.flux(t, px)
+            mom["cd"] = S.moment()
             p = proiecteaza(self.H, px) if len(px) else px
             ny, nx = self.forma
             p = p[((p >= 0) & (p < [nx * CELULA, ny * CELULA])).all(1)] if len(p) else p
@@ -229,8 +233,11 @@ class Proba:
                 iute += mesaje_camp(self.motor, camp)
                 if not self.zoom:                        # densitatea de aproape e doar orientativa: fara alerte din ea
                     iute += [("alerts", a) for a in self.motor.alerte(*camp)]
+            mom["c2"] = S.moment()
+        jpg = S.jpeg(c)
+        mom["c3"] = S.moment()
         self.k, self.poz = self.k + 1, self.poz + 1
-        return t, S.jpeg(c), iute, cu_cadrul
+        return t, jpg, iute, cu_cadrul, mom
 
 
 def cap_px(o):
@@ -261,15 +268,18 @@ async def ruleaza(p):
             sim = sim or asyncio.create_task(S.simulare(argparse.Namespace(de_la=SIM_DE_LA, publica=False)))
             await asyncio.sleep(0.1)
             continue
-        t, jpg, iute, cu_cadrul = await asyncio.to_thread(p.pas)
+        t, jpg, iute, cu_cadrul, mom = await asyncio.to_thread(p.pas)
+        mom["c4"] = S.moment()
         for canal, d in iute:
-            S.trimite(canal, json.dumps(d, ensure_ascii=False))
-        coada.append((t, jpg, cu_cadrul))
+            j0 = S.moment()
+            s = json.dumps(d, ensure_ascii=False)
+            S.trimite(canal, s, mom | {"j0": j0, "j1": S.moment()})
+        coada.append((t, jpg, cu_cadrul, mom))
         while coada and coada[0][0] <= t - (S.AVANS if p.motor else 0):
-            t1, j, m = coada.popleft()
+            t1, j, m, mom1 = coada.popleft()
             for canal, d in m:
                 S.trimite(canal, json.dumps(d, ensure_ascii=False))
-            S.trimite_cadru(t1, j)
+            S.trimite_cadru(t1, j, mom1)
         intarziere = ceas.time() - start - p.k / p.fps
         if intarziere > 0.5:
             start += intarziere                          # placa nu tine pasul: nu fugim dupa ceas
