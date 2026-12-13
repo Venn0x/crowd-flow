@@ -139,6 +139,10 @@ dd{margin:0;color:#c6cee2}
 #revista{margin:0;color:var(--text2);font-size:14px}
 #despre{margin:10px 0 0;color:#c6cee2;font-size:14px}
 #notaNoi{margin:8px 0 0;color:var(--text2);font-size:13.5px}
+#notaNoi:empty{display:none}
+#date{margin:10px 0 0;padding-top:10px;border-top:1px solid var(--linie);color:#c6cee2;font-size:13.5px}
+#date b{font-weight:600;color:var(--text)}
+#date a{color:#9cc4ff}
 
 @media(max-width:1250px){
   #alerta{grid-template-columns:minmax(0,1fr)}
@@ -238,6 +242,7 @@ dd{margin:0;color:#c6cee2}
           <p id="revista"></p>
           <p id="despre"></p>
           <p id="notaNoi"></p>
+          <p id="date"></p>
         </section>
       </div>
     </article>

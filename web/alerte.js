@@ -46,6 +46,17 @@ const ARTICOL = {
     despre: 'Studiu clasic despre dezastrele din mulțimi: pe la 7 oameni/m², masa devine aproape fluidă și omul nu-și mai controlează mișcarea.',
   },
 };
+// De unde vin datele din care a iesit alerta, dupa feed. Lyon e CC BY 4.0: in demo il aratam cu sursa citata (docs/LYON.md).
+function sursaDatelor(a) {
+  const f = a.feed ?? feed, clip = calib?.clipuri?.[calib.ales];
+  if (f === 'lyon') return {
+    text: 'traiectorii reale de la Fête des Lumières, Lyon, decembrie 2022. Dufour et al., „Dense Crowd Dynamics and Pedestrian Trajectories: A Multiscale Field Dataset from the Festival of Lights in Lyon”, Scientific Data (2025), licență CC BY 4.0',
+    doi: '10.1038/s41597-025-04732-3',
+  };
+  if (f === 'sim') return { text: 'mulțimea simulată de noi (generator.py), nu o filmare.' };
+  if (clip) return { text: `filmarea „${clip}”${calib.sus ? ', din setul CroHD' : ''}; pozițiile oamenilor vin din detecția capetelor.` };
+  return f ? { text: `camera ${f}.` } : null;
+}
 const cheieSursa = s => !s ? null : s.startsWith('Helbing') ? 'helbing' : /^Gu\b/.test(s) ? 'gu' : s.startsWith('Fruin') ? 'fruin' : null;
 
 // Ce inseamna fiecare prag (comentariile din motor.Praguri). noi: pragul e ales de echipa, nu luat din articol.
@@ -433,6 +444,17 @@ function scrieSursa(a, pr) {
     $('revista').textContent = $('despre').textContent = '';
   }
   $('notaNoi').textContent = pr?.noi ? 'Pragul din alerta asta nu e din articol: l-am ales noi, pornind de la el.' : '';
+  const d = sursaDatelor(a), pd = $('date');
+  pd.replaceChildren();
+  pd.hidden = !d;
+  if (d) {
+    pd.append(el('b', null, 'Datele: '), d.text);
+    if (d.doi) {
+      const l = el('a', null, `doi ${d.doi}`);
+      Object.assign(l, { href: `https://doi.org/${d.doi}`, target: '_blank', rel: 'noopener' });
+      pd.append(', ', l);
+    }
+  }
 }
 
 // ------------------------------------------------------------------ harta: densitatea de acum, cu zonele
