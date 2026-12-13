@@ -71,6 +71,55 @@ Piață, noaptea:
 | JS pe cadru | 25 ms | 10 ms |
 | Fir principal blocat | 315 ms/s | 0 |
 
-Simularea: JS-ul ia 35 ms pe cadru (perle și valuri 17 ms, aplicarea grilelor și a punctelor 12 ms), deci pe laptop rămâne la 16 fps. Asta e punctul 4 al lui Mihai și urmează.
+## Simularea și concertul (după raportul lui Mihai, `docs/masoara_pc_mihai.md`)
 
-Concertul: pe server, etapa „detecție + viteze” ia 148 ms pe cadru chiar cu detecțiile din fișier, deci ~10 cadre/s. Confirmă bănuiala de la punctul 5: fluxul optic.
+### Simularea, pagina
+
+Măsurat pe laptop la aceeași calitate (25k vârfuri, rezoluție 55%), JS pe cadru, p50:
+
+| | Înainte | După |
+|---|---|---|
+| Aplicarea mesajelor (grile, puncte, bălți) | 11,9 ms | 3,4 ms |
+| Perle + valuri | 16,8 ms | 2,7 ms |
+| Tot cadrul | 35 ms | 12 ms |
+| Fir principal blocat | 130 ms/s | 0 |
+
+- Citirea câmpului sub fiecare om (B-spline) nu mai alocă nimic. Unde trebuie doar densitatea, citește doar densitatea, o dată pe om, nu de două ori.
+- Bălțile: gaussiana se desparte pe x și pe y, deci 30 de exponențiale de om în loc de 225.
+- Valurile: pas de 1/60 s în loc de 1/120 s, de 4 ori sub limita de stabilitate. Stingerea pe secundă rămâne aceeași.
+- Punctele pleacă din firul separat ca un singur `Float32Array` mutat, nu ca 2400 de perechi copiate pe firul paginii.
+- Cifrele din colț se scriu în pagină doar când se schimbă.
+- Panoul video: cele 36 de faze ale globului stau pe o singură planșă. Cu 2400 de globuri pe cadru, din 36 de imagini separate placa integrată cădea la 19 fps; acum face 49.
+
+### Simularea, serverul
+
+`CameraSim` (imaginea simulării) lua 30 ms, iar bucla o aștepta la fiecare pas de 50 ms. Acum:
+
+- conversiile se fac pe tot vectorul odată: 25 ms, aceeași imagine pixel cu pixel (verificat pe 40 de cadre);
+- imaginea se desenează pe fir în timp ce bucla face pasul următor, cel mult una odată.
+
+Pe laptop, fără browser: 18,1 → 18,8 cadre/s din 20. Aici limita e interpretorul Python: imaginea și pasul simulării își împart același GIL. **Trebuie remăsurat pe PC-ul lui Mihai** (înainte: 16 din 20).
+
+### Concertul
+
+Farneback-ul din `FluxMobil` rămâne la 960 px, deci vitezele sunt aceleași. Rulează însă pe un fir al lui (`FluxInFundal` în `probe.py`), iar pasul cadrului nu-l mai așteaptă. Vitezele se actualizează cât de des ține firul, cu câte un cadru odată.
+
+| Laptop | Înainte | După |
+|---|---|---|
+| Cadre primite | 10,6 din 30 | 30 din 30 |
+| Cadre desenate | ~9 | 24 |
+| Total fără avans | 194 ms | 50 ms |
+| Viteze pe secundă | ~5 | ~5 |
+
+Variantele mai mici, comparate cu originalul pe aceleași 199 de perechi de cadre din concert. Nu le-am folosit:
+
+| Farneback | Timp (laptop) | Diferență medie | Corelație |
+|---|---|---|---|
+| 960 px, fereastră 21 (originalul) | 130 ms | – | 1 |
+| 640 px, fereastră 15 | 56 ms | 0,12 m/s | 0,93 |
+| 480 px, fereastră 11 | 31 ms | 0,18 m/s | 0,87 |
+| 480 px, fereastră 21 | 31 ms | 0,27 m/s | 0,77 |
+
+Viteza medie e 0,49 m/s, deci la 480 px diferența e de 37–55% din ea.
+
+Clipul de sus, pe laptop, după toate: 25 de cadre primite din 25, 22 desenate, 55 ms până pe ecran fără avans (143 ms la început).
