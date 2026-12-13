@@ -693,7 +693,8 @@ function porneste(c) {
       fetch('/alege/' + (c.ales + pas + n) % n, { method: 'POST' }).catch(() => { b.disabled = false; b.textContent = 'Schimbă stream-ul'; }); };
     b.onclick = () => schimba(1);
     addEventListener('keydown', e => { if (!e.repeat && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) schimba(e.key === 'ArrowRight' ? 1 : -1); });
-    $('clipuri').append(nume, $('cifre'), ist, b);
+    const spre = Object.assign(document.createElement('a'), { id: 'spre-alerte', href: '/alerte', target: '_blank', rel: 'noopener', textContent: 'Alerte explicate' });
+    $('clipuri').append(nume, $('cifre'), ist, spre, b);
   }
   orbita.enabled = false;
   if (CLIP) stanga ??= panouStanga();

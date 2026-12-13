@@ -57,10 +57,21 @@ Vine pe canalul Redis `alerts` și pe WebSocket, ca `{"canal": "alerts", "date":
 | `rho`, `J`, `Var`, `P` | toate din aceeași celulă, oameni/m², oameni/(m·s), m²/s², 1/s² |
 | `prag` | `marime` (`rho`, `J`, `P`), `semn` (`>=` sau `<`), `valoare`, `unitate` |
 | `trend` | panta pe secundă pentru ρ, J și P, pe ultimele `secunde`. **Poate fi `null`** în primele ~8 s |
+| `serie` | `{t, rho, J, P}`: valorile din aceeași celulă, la fiecare 0,5 s din ultimele 15 s, din care e calculată panta. Ultimul punct e chiar alerta. Lipsește la alertele din alte surse (de exemplu `conflict`) |
 | `formula` | calculul cu cifrele lui, gata de afișat |
 | `sursa` | articolul din care vine pragul |
 
 Numerele sunt rotunjite, deci produsul refăcut cu pixul poate diferi la ultima zecimală. O alertă care continuă se retrimite la 5 s; grupeaz-o după `tip` și zone apropiate.
+
+## Pagina pentru manageri: `/alerte`
+
+`http://localhost:8768/alerte` (și pe `server3d.py`, portul 8766). În pagina 3D o deschide butonul „Alerte explicate”.
+
+- În stânga: alertele active, apoi cele încheiate. O alertă e un loc: densitatea și presiunea din aceeași zonă stau împreună, ca să se vadă cum a urcat de la Info la Critic.
+- În dreapta, cea aleasă: valoarea față de prag, de unde vine pragul (din articol sau ales de noi), ρ, J, Var și P din celula alertei (ρ și P și acum), graficul din `serie` cu pragurile, harta densității cu zona, formula și articolul, cu DOI.
+- Singură arată cea mai gravă alertă activă. Un clic pe alta o fixează; „Urmărește automat” revine.
+- Se leagă la `/ws?alerte=1`: primește doar `alerts`, `calib`, `reincarca`, `field` și `presiune`. La conectare primește și ultimele 40 de alerte, cu `"vechime"` (secunde) lângă `"date"`, deci nu e goală dacă o deschizi după ce a început alerta.
+- Ce înseamnă fiecare prag și articolele sunt în `web/alerte.js` (`PRAG`, `ARTICOL`), scrise după comentariile din `Praguri`.
 
 ## Semnul timpuriu: `valuri`
 
