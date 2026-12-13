@@ -2,143 +2,143 @@
  "Piata noaptea": {
   "ceas": {
    "ping_ms": 0,
-   "server_minus_pagina_ms": 0.00830078125
+   "server_minus_pagina_ms": -0.48779296875
   },
   "cadre": {
-   "primite_s": 21,
-   "desenate_s": 18.8,
+   "primite_s": 20.5,
+   "desenate_s": 18.7,
    "sarite_nedecodate": 0,
-   "inlocuite_nedesenate": 22,
-   "mb_s": 2.2144445999999998,
-   "kb_pe_cadru": 102.97826450892858,
+   "inlocuite_nedesenate": 18,
+   "mb_s": 2.1652744,
+   "kb_pe_cadru": 103.14759908536585,
    "etape": [
     {
      "grup": "server",
      "nume": "Citire cadru din video",
-     "n": 210,
-     "p50": 3.1032562255859375,
-     "p95": 7.762670516967773,
-     "max": 11.681556701660156
+     "n": 205,
+     "p50": 3.1824111938476562,
+     "p95": 7.38215446472168,
+     "max": 14.847993850708008
     },
     {
      "grup": "server",
      "nume": "Detecție + viteze",
-     "n": 105,
-     "p50": 40.964603424072266,
-     "p95": 125.07414817810059,
-     "max": 164.4432544708252
+     "n": 103,
+     "p50": 51.78976058959961,
+     "p95": 139.8015022277832,
+     "max": 170.26686668395996
     },
     {
      "grup": "server",
      "nume": "Motor: ρ, P, alerte",
-     "n": 105,
-     "p50": 2.6154518127441406,
-     "p95": 4.46629524230957,
-     "max": 5.74040412902832
+     "n": 103,
+     "p50": 2.540111541748047,
+     "p95": 4.9304962158203125,
+     "max": 7.012367248535156
     },
     {
      "grup": "server",
      "nume": "Encodare JPEG",
-     "n": 210,
-     "p50": 10.233163833618164,
-     "p95": 15.530586242675781,
-     "max": 49.56936836242676
+     "n": 205,
+     "p50": 10.814428329467773,
+     "p95": 16.031742095947266,
+     "max": 21.565914154052734
     },
     {
      "grup": "server",
      "nume": "Fir → bucla asyncio",
-     "n": 210,
-     "p50": 0.5137920379638672,
-     "p95": 0.9548664093017578,
-     "max": 4.055261611938477
+     "n": 205,
+     "p50": 0.5512237548828125,
+     "p95": 1.1441707611083984,
+     "max": 7.550239562988281
     },
     {
      "grup": "intentionat",
      "nume": "Avans: imaginea ținută după date",
-     "n": 210,
-     "p50": 418.23387145996094,
-     "p95": 549.2377281188965,
-     "max": 707.9687118530273
+     "n": 205,
+     "p50": 431.8575859069824,
+     "p95": 588.2608890533447,
+     "max": 703.1209468841553
     },
     {
      "grup": "coada",
      "nume": "Așteptare la server",
-     "n": 210,
-     "p50": 0.17118453979492188,
-     "p95": 0.3807544708251953,
-     "max": 1.2745857238769531
+     "n": 205,
+     "p50": 0.17905235290527344,
+     "p95": 0.3459453582763672,
+     "max": 4.30607795715332
     },
     {
      "grup": "transport",
      "nume": "Transport",
-     "n": 210,
-     "p50": 0.919189453125,
-     "p95": 3.184814453125,
-     "max": 19.6162109375
+     "n": 205,
+     "p50": 1.08935546875,
+     "p95": 4.8310546875,
+     "max": 23.4921875
     },
     {
      "grup": "pagina",
      "nume": "Așteptare decodare (fir separat)",
-     "n": 210,
+     "n": 205,
      "p50": 0,
      "p95": 0,
-     "max": 8
+     "max": 6
     },
     {
      "grup": "pagina",
      "nume": "Decodare JPEG (fir separat)",
-     "n": 210,
+     "n": 205,
      "p50": 7,
-     "p95": 10,
-     "max": 17
+     "p95": 17,
+     "max": 74
     },
     {
      "grup": "pagina",
      "nume": "Fir separat → pagină",
-     "n": 210,
+     "n": 205,
      "p50": 0,
-     "p95": 7,
-     "max": 25
+     "p95": 6,
+     "max": 110
     },
     {
      "grup": "pagina",
      "nume": "Așteptare până la desenare",
-     "n": 188,
+     "n": 187,
      "p50": 10,
-     "p95": 16,
-     "max": 29
+     "p95": 17,
+     "max": 166
     },
     {
      "grup": "pagina",
      "nume": "Desenare (textură + render)",
-     "n": 188,
-     "p50": 1,
-     "p95": 3,
-     "max": 3
+     "n": 187,
+     "p50": 2,
+     "p95": 4,
+     "max": 112
     },
     {
      "grup": "pagina",
      "nume": "Până pe ecran (aprox.)",
-     "n": 188,
-     "p50": 13,
-     "p95": 15,
-     "max": 26
+     "n": 187,
+     "p50": 14,
+     "p95": 17,
+     "max": 20
     },
     {
      "grup": "total",
      "nume": "TOTAL citire → ecran",
-     "n": 188,
-     "p50": 496.845947265625,
-     "p95": 623.0712890625,
-     "max": 756.136474609375
+     "n": 187,
+     "p50": 517.188232421875,
+     "p95": 660.81640625,
+     "max": 808.062255859375
     },
     {
      "grup": "total",
      "nume": "TOTAL fără avans",
-     "n": 188,
-     "p50": 79.05751037597656,
-     "p95": 163.4494571685791,
-     "max": 224.23876571655273
+     "n": 187,
+     "p50": 84.72808456420898,
+     "p95": 178.833251953125,
+     "max": 267.7804832458496
     }
    ]
   },
@@ -147,85 +147,85 @@
     {
      "grup": "server",
      "nume": "Codare (text sau octeți)",
-     "n": 420,
-     "p50": 0.1404285430908203,
-     "p95": 0.202178955078125,
-     "max": 0.3170967102050781
+     "n": 408,
+     "p50": 0.14853477478027344,
+     "p95": 0.26297569274902344,
+     "max": 0.5743503570556641
     },
     {
      "grup": "coada",
      "nume": "Așteptare la server",
-     "n": 420,
-     "p50": 0.2148151397705078,
-     "p95": 0.4012584686279297,
-     "max": 1.9769668579101562
+     "n": 408,
+     "p50": 0.21457672119140625,
+     "p95": 0.3600120544433594,
+     "max": 4.29844856262207
     },
     {
      "grup": "transport",
      "nume": "Transport",
-     "n": 420,
-     "p50": 0.61279296875,
-     "p95": 2.267333984375,
-     "max": 8.240478515625
+     "n": 408,
+     "p50": 0.90966796875,
+     "p95": 3.021240234375,
+     "max": 8.601318359375
     },
     {
      "grup": "pagina",
      "nume": "Decodare (fir separat)",
-     "n": 420,
+     "n": 408,
      "p50": 0,
      "p95": 0,
-     "max": 3
+     "max": 1
     },
     {
      "grup": "pagina",
      "nume": "Fir separat → pagină",
-     "n": 420,
+     "n": 408,
      "p50": 0,
      "p95": 6,
-     "max": 31
+     "max": 30
     },
     {
      "grup": "pagina",
      "nume": "Așteptare până la aplicare",
-     "n": 420,
+     "n": 408,
      "p50": 9,
-     "p95": 16,
-     "max": 24
+     "p95": 15,
+     "max": 20
     },
     {
      "grup": "pagina",
      "nume": "Aplicare (pune, bălți)",
-     "n": 420,
+     "n": 408,
      "p50": 0,
-     "p95": 1,
-     "max": 3
+     "p95": 0,
+     "max": 2
     },
     {
      "grup": "total",
      "nume": "TOTAL citire → date aplicate",
-     "n": 420,
-     "p50": 74.43017578125,
-     "p95": 163.80615234375,
-     "max": 190.411376953125
+     "n": 408,
+     "p50": 82.01953125,
+     "p95": 164.67529296875,
+     "max": 205.6103515625
     }
    ],
    "canale": {
     "points": {
-     "pe_s": 10.5,
-     "kb_s": 24.777734375,
+     "pe_s": 10.2,
+     "kb_s": 24.42822265625,
      "decodare_ms": {
-      "n": 105,
+      "n": 102,
       "p50": 0,
       "p95": 0,
-      "max": 3
+      "max": 1
      },
      "inlocuite": 0
     },
     "flow": {
-     "pe_s": 10.5,
-     "kb_s": 75.345703125,
+     "pe_s": 10.2,
+     "kb_s": 73.19296875,
      "decodare_ms": {
-      "n": 105,
+      "n": 102,
       "p50": 0,
       "p95": 1,
       "max": 1
@@ -233,10 +233,10 @@
      "inlocuite": 0
     },
     "field": {
-     "pe_s": 10.5,
-     "kb_s": 38.759765625,
+     "pe_s": 10.2,
+     "kb_s": 37.65234375,
      "decodare_ms": {
-      "n": 105,
+      "n": 102,
       "p50": 0,
       "p95": 0,
       "max": 1
@@ -244,10 +244,10 @@
      "inlocuite": 0
     },
     "presiune": {
-     "pe_s": 10.5,
-     "kb_s": 57.216796875,
+     "pe_s": 10.2,
+     "kb_s": 55.58203125,
      "decodare_ms": {
-      "n": 105,
+      "n": 102,
       "p50": 0,
       "p95": 0,
       "max": 1
@@ -259,185 +259,185 @@
   "bucla": {
    "fps": 55.55555555555556,
    "interval_ms": {
-    "n": 556,
+    "n": 533,
     "p50": 18,
     "p95": 19,
-    "max": 54
+    "max": 163
    },
    "cpu_ms": {
-    "n": 556,
-    "p50": 5,
-    "p95": 9,
-    "max": 22
+    "n": 533,
+    "p50": 4,
+    "p95": 8,
+    "max": 167
    },
    "parti": {
     "mesaje": {
-     "n": 556,
+     "n": 533,
      "p50": 0,
      "p95": 1,
-     "max": 4
+     "max": 16
     },
     "netezire + plasă": {
-     "n": 556,
+     "n": 533,
      "p50": 0,
      "p95": 1,
-     "max": 3
+     "max": 4
     },
     "perle + valuri": {
-     "n": 556,
-     "p50": 2,
-     "p95": 3,
-     "max": 7
+     "n": 533,
+     "p50": 1,
+     "p95": 1,
+     "max": 75
     },
     "linii, trasee, alerte": {
-     "n": 556,
-     "p50": 0,
+     "n": 533,
+     "p50": 1,
      "p95": 1,
-     "max": 4
+     "max": 10
     },
     "render fluid": {
-     "n": 556,
+     "n": 533,
      "p50": 1,
      "p95": 2,
-     "max": 7
+     "max": 157
     },
     "panou video": {
-     "n": 556,
+     "n": 533,
      "p50": 1,
-     "p95": 2,
-     "max": 4
+     "p95": 3,
+     "max": 112
     },
     "plan + grafic": {
-     "n": 556,
+     "n": 533,
      "p50": 1,
      "p95": 2,
-     "max": 14
+     "max": 18
     }
    },
    "gpu_ms": {
     "fluid": {
-     "n": 558,
-     "p50": 0.510912,
-     "p95": 2.445792,
-     "max": 7.8016
+     "n": 534,
+     "p50": 0.467008,
+     "p95": 3.985504,
+     "max": 16.445504
     },
     "panou video": {
-     "n": 558,
-     "p50": 0.42224,
-     "p95": 3.042592,
-     "max": 9.07456
+     "n": 534,
+     "p50": 0.513984,
+     "p95": 2.800256,
+     "max": 14.505504
     }
    },
    "gpu_disponibil": true,
-   "rezolutie": 1,
-   "varfuri": 100000,
+   "rezolutie": 0.85,
+   "varfuri": 50000,
    "sarcini_lungi": {
-    "nr": 0,
-    "ms_pe_s": 0
+    "nr": 3,
+    "ms_pe_s": 36.8
    }
   },
   "server": {
    "coada_max": 4,
    "inlocuite": 0,
-   "mesaje_s": 74.66666666666667,
-   "cadre_s": 24.88888888888889,
-   "kb_s": 2798.6666666666665,
+   "mesaje_s": 71.88888888888889,
+   "cadre_s": 23.88888888888889,
+   "kb_s": 2688.4444444444443,
    "trimitere_ms_p50": 0.11,
-   "trimitere_ms_max": 7.57,
-   "bucla_asyncio_ms_max": 19.9
+   "trimitere_ms_max": 4.15,
+   "bucla_asyncio_ms_max": 17.3
   },
   "intentionat": {
-   "avans_ms": 418.23387145996094,
+   "avans_ms": 431.8575859069824,
    "netezire_campuri_ms": 440
   },
   "verdict": [
-   "Cel mai mult la imagine (p50): Detecție + viteze 41 ms · Până pe ecran (aprox.) 13 ms · Encodare JPEG 10 ms",
-   "Desenarea: 56 fps (cadru la 18 ms), CPU 5,0 ms, GPU 0,9 ms, 100k vârfuri, rezoluție 100%.",
-   "22 cadre decodate și înlocuite înainte să fie desenate (în 10 s).",
-   "Întârziere pusă intenționat: imaginea 418 ms după date, câmpurile netezite ~440 ms."
+   "Cel mai mult la imagine (p50): Detecție + viteze 52 ms · Până pe ecran (aprox.) 14 ms · Encodare JPEG 11 ms",
+   "Desenarea: 56 fps (cadru la 18 ms), CPU 4,0 ms, GPU 1,0 ms, 50k vârfuri, rezoluție 85%.",
+   "18 cadre decodate și înlocuite înainte să fie desenate (în 10 s).",
+   "Întârziere pusă intenționat: imaginea 432 ms după date, câmpurile netezite ~440 ms."
   ]
  },
  "Shibuya trecerea mare": {
   "ceas": {
    "ping_ms": 0,
-   "server_minus_pagina_ms": 0.616455078125
+   "server_minus_pagina_ms": -0.5478515625
   },
   "cadre": {
-   "primite_s": 20,
-   "desenate_s": 18.5,
+   "primite_s": 20.9,
+   "desenate_s": 18.6,
    "sarite_nedecodate": 0,
-   "inlocuite_nedesenate": 15,
-   "mb_s": 3.1012155,
-   "kb_pe_cadru": 151.4265380859375,
+   "inlocuite_nedesenate": 22,
+   "mb_s": 3.2434439,
+   "kb_pe_cadru": 151.5514681145335,
    "etape": [
     {
      "grup": "server",
      "nume": "Citire cadru din video",
-     "n": 200,
-     "p50": 3.3931732177734375,
-     "p95": 8.704900741577148,
-     "max": 16.67618751525879
+     "n": 209,
+     "p50": 3.2739639282226562,
+     "p95": 9.971141815185547,
+     "max": 18.640756607055664
     },
     {
      "grup": "server",
      "nume": "Detecție + viteze",
-     "n": 100,
-     "p50": 51.70702934265137,
-     "p95": 115.0665283203125,
-     "max": 136.6884708404541
+     "n": 104,
+     "p50": 45.45283317565918,
+     "p95": 122.33519554138184,
+     "max": 156.39138221740723
     },
     {
      "grup": "server",
      "nume": "Motor: ρ, P, alerte",
-     "n": 100,
-     "p50": 3.9298534393310547,
-     "p95": 6.520986557006836,
-     "max": 8.820533752441406
+     "n": 104,
+     "p50": 4.141092300415039,
+     "p95": 7.241010665893555,
+     "max": 8.847475051879883
     },
     {
      "grup": "server",
      "nume": "Encodare JPEG",
-     "n": 200,
-     "p50": 10.488271713256836,
-     "p95": 16.310453414916992,
-     "max": 30.05671501159668
+     "n": 209,
+     "p50": 10.642051696777344,
+     "p95": 16.291141510009766,
+     "max": 20.332813262939453
     },
     {
      "grup": "server",
      "nume": "Fir → bucla asyncio",
-     "n": 200,
-     "p50": 0.5681514739990234,
-     "p95": 1.3706684112548828,
-     "max": 5.7201385498046875
+     "n": 209,
+     "p50": 0.5664825439453125,
+     "p95": 1.1470317840576172,
+     "max": 5.865812301635742
     },
     {
      "grup": "intentionat",
      "nume": "Avans: imaginea ținută după date",
-     "n": 200,
-     "p50": 439.88513946533203,
-     "p95": 550.189733505249,
-     "max": 693.9878463745117
+     "n": 209,
+     "p50": 418.3828830718994,
+     "p95": 560.880184173584,
+     "max": 683.3467483520508
     },
     {
      "grup": "coada",
      "nume": "Așteptare la server",
-     "n": 200,
-     "p50": 0.1938343048095703,
-     "p95": 0.3628730773925781,
-     "max": 1.0650157928466797
+     "n": 209,
+     "p50": 0.1900196075439453,
+     "p95": 0.3936290740966797,
+     "max": 1.8992424011230469
     },
     {
      "grup": "transport",
      "nume": "Transport",
-     "n": 200,
-     "p50": 1.62451171875,
-     "p95": 6.427734375,
-     "max": 14.6708984375
+     "n": 209,
+     "p50": 1.130859375,
+     "p95": 3.974853515625,
+     "max": 18.2763671875
     },
     {
      "grup": "pagina",
      "nume": "Așteptare decodare (fir separat)",
-     "n": 200,
+     "n": 209,
      "p50": 0,
      "p95": 0,
      "max": 1
@@ -445,58 +445,58 @@
     {
      "grup": "pagina",
      "nume": "Decodare JPEG (fir separat)",
-     "n": 200,
-     "p50": 8,
-     "p95": 14,
-     "max": 128
+     "n": 209,
+     "p50": 7,
+     "p95": 12,
+     "max": 14
     },
     {
      "grup": "pagina",
      "nume": "Fir separat → pagină",
-     "n": 200,
+     "n": 209,
      "p50": 0,
      "p95": 7,
-     "max": 20
+     "max": 152
     },
     {
      "grup": "pagina",
      "nume": "Așteptare până la desenare",
-     "n": 185,
-     "p50": 11,
-     "p95": 17,
-     "max": 67
+     "n": 186,
+     "p50": 10,
+     "p95": 18,
+     "max": 161
     },
     {
      "grup": "pagina",
      "nume": "Desenare (textură + render)",
-     "n": 185,
-     "p50": 1,
-     "p95": 2,
-     "max": 4
+     "n": 186,
+     "p50": 2,
+     "p95": 4,
+     "max": 11
     },
     {
      "grup": "pagina",
      "nume": "Până pe ecran (aprox.)",
-     "n": 185,
-     "p50": 12,
-     "p95": 15,
-     "max": 20
+     "n": 186,
+     "p50": 14,
+     "p95": 16,
+     "max": 66
     },
     {
      "grup": "total",
      "nume": "TOTAL citire → ecran",
-     "n": 185,
-     "p50": 522.033447265625,
-     "p95": 629.367431640625,
-     "max": 764.44189453125
+     "n": 186,
+     "p50": 508.692138671875,
+     "p95": 626.18310546875,
+     "max": 725.78759765625
     },
     {
      "grup": "total",
      "nume": "TOTAL fără avans",
-     "n": 185,
-     "p50": 85.60127830505371,
-     "p95": 163.4718837738037,
-     "max": 210.14303398132324
+     "n": 186,
+     "p50": 83.45001602172852,
+     "p95": 176.83707427978516,
+     "max": 336.97107887268066
     }
    ]
   },
@@ -505,31 +505,31 @@
     {
      "grup": "server",
      "nume": "Codare (text sau octeți)",
-     "n": 400,
-     "p50": 0.15735626220703125,
-     "p95": 0.27298927307128906,
-     "max": 1.3949871063232422
+     "n": 416,
+     "p50": 0.17261505126953125,
+     "p95": 0.2841949462890625,
+     "max": 0.4856586456298828
     },
     {
      "grup": "coada",
      "nume": "Așteptare la server",
-     "n": 400,
-     "p50": 0.2231597900390625,
-     "p95": 0.40793418884277344,
-     "max": 1.0695457458496094
+     "n": 416,
+     "p50": 0.2262592315673828,
+     "p95": 0.41747093200683594,
+     "max": 1.9106864929199219
     },
     {
      "grup": "transport",
      "nume": "Transport",
-     "n": 400,
-     "p50": 1.38232421875,
-     "p95": 5.89501953125,
-     "max": 14.738525390625
+     "n": 416,
+     "p50": 0.78271484375,
+     "p95": 2.271484375,
+     "max": 17.494140625
     },
     {
      "grup": "pagina",
      "nume": "Decodare (fir separat)",
-     "n": 400,
+     "n": 416,
      "p50": 0,
      "p95": 1,
      "max": 2
@@ -537,42 +537,42 @@
     {
      "grup": "pagina",
      "nume": "Fir separat → pagină",
-     "n": 400,
-     "p50": 1,
+     "n": 416,
+     "p50": 0,
      "p95": 6,
-     "max": 11
+     "max": 38
     },
     {
      "grup": "pagina",
      "nume": "Așteptare până la aplicare",
-     "n": 400,
-     "p50": 9,
+     "n": 416,
+     "p50": 8,
      "p95": 14,
-     "max": 19
+     "max": 20
     },
     {
      "grup": "pagina",
      "nume": "Aplicare (pune, bălți)",
-     "n": 400,
+     "n": 416,
      "p50": 0,
      "p95": 1,
-     "max": 2
+     "max": 4
     },
     {
      "grup": "total",
      "nume": "TOTAL citire → date aplicate",
-     "n": 400,
-     "p50": 84.99560546875,
-     "p95": 163.43408203125,
-     "max": 181.312744140625
+     "n": 416,
+     "p50": 77.4345703125,
+     "p95": 154.947509765625,
+     "max": 210.127197265625
     }
    ],
    "canale": {
     "points": {
-     "pe_s": 10,
-     "kb_s": 25.69677734375,
+     "pe_s": 10.5,
+     "kb_s": 26.9865234375,
      "decodare_ms": {
-      "n": 100,
+      "n": 105,
       "p50": 0,
       "p95": 0,
       "max": 1
@@ -580,10 +580,10 @@
      "inlocuite": 0
     },
     "flow": {
-     "pe_s": 10,
-     "kb_s": 117.6953125,
+     "pe_s": 10.5,
+     "kb_s": 123.580078125,
      "decodare_ms": {
-      "n": 100,
+      "n": 105,
       "p50": 0,
       "p95": 1,
       "max": 2
@@ -591,10 +591,10 @@
      "inlocuite": 0
     },
     "field": {
-     "pe_s": 10,
-     "kb_s": 59.8828125,
+     "pe_s": 10.5,
+     "kb_s": 62.876953125,
      "decodare_ms": {
-      "n": 100,
+      "n": 105,
       "p50": 0,
       "p95": 0,
       "max": 1
@@ -602,12 +602,12 @@
      "inlocuite": 0
     },
     "presiune": {
-     "pe_s": 10,
-     "kb_s": 88.9453125,
+     "pe_s": 10.5,
+     "kb_s": 93.392578125,
      "decodare_ms": {
-      "n": 100,
+      "n": 105,
       "p50": 0,
-      "p95": 0,
+      "p95": 1,
       "max": 1
      },
      "inlocuite": 0
@@ -617,244 +617,244 @@
   "bucla": {
    "fps": 55.55555555555556,
    "interval_ms": {
-    "n": 570,
+    "n": 526,
     "p50": 18,
     "p95": 19,
-    "max": 36
+    "max": 164
    },
    "cpu_ms": {
-    "n": 570,
-    "p50": 7,
-    "p95": 11,
-    "max": 63
+    "n": 526,
+    "p50": 5,
+    "p95": 10,
+    "max": 158
    },
    "parti": {
     "mesaje": {
-     "n": 570,
+     "n": 526,
      "p50": 0,
      "p95": 1,
-     "max": 2
+     "max": 19
     },
     "netezire + plasă": {
-     "n": 570,
+     "n": 526,
      "p50": 0,
      "p95": 1,
-     "max": 4
+     "max": 20
     },
     "perle + valuri": {
-     "n": 570,
-     "p50": 3,
-     "p95": 4,
-     "max": 56
-    },
-    "linii, trasee, alerte": {
-     "n": 570,
-     "p50": 1,
-     "p95": 1,
-     "max": 5
-    },
-    "render fluid": {
-     "n": 570,
-     "p50": 1,
-     "p95": 1,
-     "max": 13
-    },
-    "panou video": {
-     "n": 570,
+     "n": 526,
      "p50": 1,
      "p95": 2,
-     "max": 6
+     "max": 151
     },
-    "plan + grafic": {
-     "n": 570,
+    "linii, trasee, alerte": {
+     "n": 526,
+     "p50": 0,
+     "p95": 1,
+     "max": 108
+    },
+    "render fluid": {
+     "n": 526,
+     "p50": 1,
+     "p95": 2,
+     "max": 31
+    },
+    "panou video": {
+     "n": 526,
      "p50": 1,
      "p95": 3,
-     "max": 20
+     "max": 11
+    },
+    "plan + grafic": {
+     "n": 526,
+     "p50": 1,
+     "p95": 3,
+     "max": 44
     }
    },
    "gpu_ms": {
     "fluid": {
-     "n": 571,
-     "p50": 0.623008,
-     "p95": 3.258624,
-     "max": 18.72624
+     "n": 527,
+     "p50": 0.653984,
+     "p95": 4.358144,
+     "max": 19.344
     },
     "panou video": {
-     "n": 571,
-     "p50": 0.420608,
-     "p95": 3.56672,
-     "max": 27.121472
+     "n": 527,
+     "p50": 0.642112,
+     "p95": 3.275968,
+     "max": 9.330592
     }
    },
    "gpu_disponibil": true,
    "rezolutie": 1,
-   "varfuri": 200000,
+   "varfuri": 50000,
    "sarcini_lungi": {
-    "nr": 1,
-    "ms_pe_s": 6.3
+    "nr": 4,
+    "ms_pe_s": 48.5
    }
   },
   "server": {
    "coada_max": 4,
    "inlocuite": 0,
-   "mesaje_s": 71.33333333333333,
-   "cadre_s": 23.77777777777778,
-   "kb_s": 3947.5555555555557,
+   "mesaje_s": 73.33333333333333,
+   "cadre_s": 24.444444444444443,
+   "kb_s": 4055.777777777778,
    "trimitere_ms_p50": 0.12,
-   "trimitere_ms_max": 5.69,
-   "bucla_asyncio_ms_max": 14.9
+   "trimitere_ms_max": 17.13,
+   "bucla_asyncio_ms_max": 20.8
   },
   "intentionat": {
-   "avans_ms": 439.88513946533203,
+   "avans_ms": 418.3828830718994,
    "netezire_campuri_ms": 440
   },
   "verdict": [
-   "Cel mai mult la imagine (p50): Detecție + viteze 52 ms · Până pe ecran (aprox.) 12 ms · Așteptare până la desenare 11 ms",
-   "Desenarea: 56 fps (cadru la 18 ms), CPU 7,0 ms, GPU 1,0 ms, 200k vârfuri, rezoluție 100%.",
-   "15 cadre decodate și înlocuite înainte să fie desenate (în 10 s).",
-   "Întârziere pusă intenționat: imaginea 440 ms după date, câmpurile netezite ~440 ms."
+   "Cel mai mult la imagine (p50): Detecție + viteze 45 ms · Până pe ecran (aprox.) 14 ms · Encodare JPEG 11 ms",
+   "Desenarea: 56 fps (cadru la 18 ms), CPU 5,0 ms, GPU 1,3 ms, 50k vârfuri, rezoluție 100%.",
+   "22 cadre decodate și înlocuite înainte să fie desenate (în 10 s).",
+   "Întârziere pusă intenționat: imaginea 418 ms după date, câmpurile netezite ~440 ms."
   ]
  },
  "Shibuya ora de varf": {
   "ceas": {
    "ping_ms": 0,
-   "server_minus_pagina_ms": -0.294921875
+   "server_minus_pagina_ms": 0.02099609375
   },
   "cadre": {
-   "primite_s": 17.3,
-   "desenate_s": 15.7,
+   "primite_s": 18.5,
+   "desenate_s": 17.7,
    "sarite_nedecodate": 0,
-   "inlocuite_nedesenate": 15,
-   "mb_s": 2.4820704,
-   "kb_pe_cadru": 140.10964595375722,
+   "inlocuite_nedesenate": 7,
+   "mb_s": 2.6510345,
+   "kb_pe_cadru": 139.94058804898648,
    "etape": [
     {
      "grup": "server",
      "nume": "Citire cadru din video",
-     "n": 173,
-     "p50": 3.2351016998291016,
-     "p95": 7.5893402099609375,
-     "max": 17.647981643676758
+     "n": 185,
+     "p50": 3.367900848388672,
+     "p95": 7.875680923461914,
+     "max": 16.028642654418945
     },
     {
      "grup": "server",
      "nume": "Detecție + viteze",
-     "n": 86,
-     "p50": 68.21918487548828,
-     "p95": 129.44555282592773,
-     "max": 181.92648887634277
+     "n": 93,
+     "p50": 56.47635459899902,
+     "p95": 148.87595176696777,
+     "max": 178.71952056884766
     },
     {
      "grup": "server",
      "nume": "Motor: ρ, P, alerte",
-     "n": 86,
-     "p50": 4.5948028564453125,
-     "p95": 8.037805557250977,
-     "max": 13.092756271362305
+     "n": 93,
+     "p50": 4.513263702392578,
+     "p95": 7.167577743530273,
+     "max": 8.313179016113281
     },
     {
      "grup": "server",
      "nume": "Encodare JPEG",
-     "n": 173,
-     "p50": 11.196136474609375,
-     "p95": 18.601655960083008,
-     "max": 45.026302337646484
+     "n": 185,
+     "p50": 11.171817779541016,
+     "p95": 15.576601028442383,
+     "max": 57.409048080444336
     },
     {
      "grup": "server",
      "nume": "Fir → bucla asyncio",
-     "n": 173,
-     "p50": 0.5118846893310547,
-     "p95": 0.9198188781738281,
-     "max": 2.782583236694336
+     "n": 185,
+     "p50": 0.5371570587158203,
+     "p95": 1.1701583862304688,
+     "max": 4.428625106811523
     },
     {
      "grup": "intentionat",
      "nume": "Avans: imaginea ținută după date",
-     "n": 173,
-     "p50": 518.7149047851562,
-     "p95": 653.2268524169922,
-     "max": 749.5174407958984
+     "n": 185,
+     "p50": 479.8409938812256,
+     "p95": 665.1661396026611,
+     "max": 784.0464115142822
     },
     {
      "grup": "coada",
      "nume": "Așteptare la server",
-     "n": 173,
-     "p50": 0.20241737365722656,
-     "p95": 0.3619194030761719,
-     "max": 0.7467269897460938
+     "n": 185,
+     "p50": 0.17189979553222656,
+     "p95": 0.42629241943359375,
+     "max": 1.1632442474365234
     },
     {
      "grup": "transport",
      "nume": "Transport",
-     "n": 173,
-     "p50": 0.777587890625,
-     "p95": 8.625244140625,
-     "max": 104.363037109375
+     "n": 185,
+     "p50": 1.725830078125,
+     "p95": 5.20703125,
+     "max": 14.205078125
     },
     {
      "grup": "pagina",
      "nume": "Așteptare decodare (fir separat)",
-     "n": 173,
+     "n": 185,
      "p50": 0,
      "p95": 0,
-     "max": 123
+     "max": 1
     },
     {
      "grup": "pagina",
      "nume": "Decodare JPEG (fir separat)",
-     "n": 173,
+     "n": 185,
      "p50": 8,
-     "p95": 14,
-     "max": 141
+     "p95": 17,
+     "max": 101
     },
     {
      "grup": "pagina",
      "nume": "Fir separat → pagină",
-     "n": 173,
-     "p50": 2,
-     "p95": 10,
-     "max": 21
+     "n": 185,
+     "p50": 0,
+     "p95": 7,
+     "max": 78
     },
     {
      "grup": "pagina",
      "nume": "Așteptare până la desenare",
-     "n": 157,
-     "p50": 11,
-     "p95": 20,
-     "max": 38
+     "n": 177,
+     "p50": 9,
+     "p95": 17,
+     "max": 52
     },
     {
      "grup": "pagina",
      "nume": "Desenare (textură + render)",
-     "n": 157,
-     "p50": 1,
+     "n": 177,
+     "p50": 2,
      "p95": 3,
      "max": 19
     },
     {
      "grup": "pagina",
      "nume": "Până pe ecran (aprox.)",
-     "n": 157,
-     "p50": 11,
-     "p95": 15,
-     "max": 37
+     "n": 177,
+     "p50": 13,
+     "p95": 17,
+     "max": 138
     },
     {
      "grup": "total",
      "nume": "TOTAL citire → ecran",
-     "n": 157,
-     "p50": 616.9228515625,
-     "p95": 744.400146484375,
-     "max": 803.603759765625
+     "n": 177,
+     "p50": 583.376220703125,
+     "p95": 773.064453125,
+     "max": 839.2734375
     },
     {
      "grup": "total",
      "nume": "TOTAL fără avans",
-     "n": 157,
-     "p50": 96.57257270812988,
-     "p95": 190.05881881713867,
-     "max": 270.50050354003906
+     "n": 177,
+     "p50": 85.82119941711426,
+     "p95": 196.870361328125,
+     "max": 236.59375
     }
    ]
   },
@@ -863,31 +863,389 @@
     {
      "grup": "server",
      "nume": "Codare (text sau octeți)",
-     "n": 344,
-     "p50": 0.2655982971191406,
-     "p95": 0.5240440368652344,
-     "max": 1.878976821899414
+     "n": 368,
+     "p50": 0.27298927307128906,
+     "p95": 0.4398822784423828,
+     "max": 3.2644271850585938
     },
     {
      "grup": "coada",
      "nume": "Așteptare la server",
-     "n": 344,
-     "p50": 0.23102760314941406,
-     "p95": 0.35881996154785156,
-     "max": 0.7421970367431641
+     "n": 368,
+     "p50": 0.2307891845703125,
+     "p95": 0.4677772521972656,
+     "max": 1.1725425720214844
     },
     {
      "grup": "transport",
      "nume": "Transport",
-     "n": 344,
-     "p50": 0.428955078125,
-     "p95": 4.08837890625,
-     "max": 8.3759765625
+     "n": 368,
+     "p50": 1.3505859375,
+     "p95": 3.81640625,
+     "max": 8.34765625
     },
     {
      "grup": "pagina",
      "nume": "Decodare (fir separat)",
-     "n": 344,
+     "n": 368,
+     "p50": 0,
+     "p95": 1,
+     "max": 6
+    },
+    {
+     "grup": "pagina",
+     "nume": "Fir separat → pagină",
+     "n": 368,
+     "p50": 0,
+     "p95": 7,
+     "max": 84
+    },
+    {
+     "grup": "pagina",
+     "nume": "Așteptare până la aplicare",
+     "n": 368,
+     "p50": 10,
+     "p95": 14,
+     "max": 18
+    },
+    {
+     "grup": "pagina",
+     "nume": "Aplicare (pune, bălți)",
+     "n": 368,
+     "p50": 0,
+     "p95": 1,
+     "max": 6
+    },
+    {
+     "grup": "total",
+     "nume": "TOTAL citire → date aplicate",
+     "n": 368,
+     "p50": 89.434326171875,
+     "p95": 177.572021484375,
+     "max": 216.156982421875
+    }
+   ],
+   "canale": {
+    "points": {
+     "pe_s": 9.2,
+     "kb_s": 37.7693359375,
+     "decodare_ms": {
+      "n": 92,
+      "p50": 0,
+      "p95": 0,
+      "max": 1
+     },
+     "inlocuite": 0
+    },
+    "flow": {
+     "pe_s": 9.2,
+     "kb_s": 124.1640625,
+     "decodare_ms": {
+      "n": 92,
+      "p50": 0,
+      "p95": 1,
+      "max": 6
+     },
+     "inlocuite": 0
+    },
+    "field": {
+     "pe_s": 9.2,
+     "kb_s": 63.034375,
+     "decodare_ms": {
+      "n": 92,
+      "p50": 0,
+      "p95": 0,
+      "max": 1
+     },
+     "inlocuite": 0
+    },
+    "presiune": {
+     "pe_s": 9.2,
+     "kb_s": 93.7609375,
+     "decodare_ms": {
+      "n": 92,
+      "p50": 0,
+      "p95": 0,
+      "max": 1
+     },
+     "inlocuite": 0
+    }
+   }
+  },
+  "bucla": {
+   "fps": 55.55555555555556,
+   "interval_ms": {
+    "n": 557,
+    "p50": 18,
+    "p95": 19,
+    "max": 146
+   },
+   "cpu_ms": {
+    "n": 557,
+    "p50": 5,
+    "p95": 9,
+    "max": 142
+   },
+   "parti": {
+    "mesaje": {
+     "n": 557,
+     "p50": 0,
+     "p95": 1,
+     "max": 6
+    },
+    "netezire + plasă": {
+     "n": 557,
+     "p50": 0,
+     "p95": 1,
+     "max": 10
+    },
+    "perle + valuri": {
+     "n": 557,
+     "p50": 1,
+     "p95": 1,
+     "max": 36
+    },
+    "linii, trasee, alerte": {
+     "n": 557,
+     "p50": 1,
+     "p95": 2,
+     "max": 7
+    },
+    "render fluid": {
+     "n": 557,
+     "p50": 1,
+     "p95": 2,
+     "max": 37
+    },
+    "panou video": {
+     "n": 557,
+     "p50": 1,
+     "p95": 3,
+     "max": 22
+    },
+    "plan + grafic": {
+     "n": 557,
+     "p50": 2,
+     "p95": 3,
+     "max": 132
+    }
+   },
+   "gpu_ms": {
+    "fluid": {
+     "n": 558,
+     "p50": 0.495616,
+     "p95": 5.104224,
+     "max": 141.494528
+    },
+    "panou video": {
+     "n": 558,
+     "p50": 0.602624,
+     "p95": 2.996608,
+     "max": 16.875456
+    }
+   },
+   "gpu_disponibil": true,
+   "rezolutie": 1,
+   "varfuri": 50000,
+   "sarcini_lungi": {
+    "nr": 2,
+    "ms_pe_s": 21
+   }
+  },
+  "server": {
+   "coada_max": 4,
+   "inlocuite": 0,
+   "mesaje_s": 64,
+   "cadre_s": 21.333333333333332,
+   "kb_s": 3355.1111111111113,
+   "trimitere_ms_p50": 0.12,
+   "trimitere_ms_max": 7.24,
+   "bucla_asyncio_ms_max": 17.7
+  },
+  "intentionat": {
+   "avans_ms": 479.8409938812256,
+   "netezire_campuri_ms": 440
+  },
+  "verdict": [
+   "Cel mai mult la imagine (p50): Detecție + viteze 56 ms · Până pe ecran (aprox.) 13 ms · Encodare JPEG 11 ms",
+   "Desenarea: 56 fps (cadru la 18 ms), CPU 5,0 ms, GPU 1,1 ms, 50k vârfuri, rezoluție 100%.",
+   "7 cadre decodate și înlocuite înainte să fie desenate (în 10 s).",
+   "Întârziere pusă intenționat: imaginea 480 ms după date, câmpurile netezite ~440 ms."
+  ]
+ },
+ "Strada cu terase": {
+  "ceas": {
+   "ping_ms": 0,
+   "server_minus_pagina_ms": -0.43701171875
+  },
+  "cadre": {
+   "primite_s": 22.4,
+   "desenate_s": 18.9,
+   "sarite_nedecodate": 0,
+   "inlocuite_nedesenate": 34,
+   "mb_s": 2.4199324,
+   "kb_pe_cadru": 105.50068010602679,
+   "etape": [
+    {
+     "grup": "server",
+     "nume": "Citire cadru din video",
+     "n": 224,
+     "p50": 2.208709716796875,
+     "p95": 4.513263702392578,
+     "max": 19.932031631469727
+    },
+    {
+     "grup": "server",
+     "nume": "Detecție + viteze",
+     "n": 112,
+     "p50": 49.46088790893555,
+     "p95": 125.4730224609375,
+     "max": 172.41358757019043
+    },
+    {
+     "grup": "server",
+     "nume": "Motor: ρ, P, alerte",
+     "n": 112,
+     "p50": 4.254817962646484,
+     "p95": 5.927324295043945,
+     "max": 8.923768997192383
+    },
+    {
+     "grup": "server",
+     "nume": "Encodare JPEG",
+     "n": 224,
+     "p50": 6.941318511962891,
+     "p95": 10.497808456420898,
+     "max": 66.62940979003906
+    },
+    {
+     "grup": "server",
+     "nume": "Fir → bucla asyncio",
+     "n": 224,
+     "p50": 0.4525184631347656,
+     "p95": 0.9000301361083984,
+     "max": 7.033109664916992
+    },
+    {
+     "grup": "intentionat",
+     "nume": "Avans: imaginea ținută după date",
+     "n": 224,
+     "p50": 399.9342918395996,
+     "p95": 529.7081470489502,
+     "max": 627.2726058959961
+    },
+    {
+     "grup": "coada",
+     "nume": "Așteptare la server",
+     "n": 224,
+     "p50": 0.18215179443359375,
+     "p95": 0.3476142883300781,
+     "max": 1.5234947204589844
+    },
+    {
+     "grup": "transport",
+     "nume": "Transport",
+     "n": 224,
+     "p50": 0.406494140625,
+     "p95": 2.823974609375,
+     "max": 78.04248046875
+    },
+    {
+     "grup": "pagina",
+     "nume": "Așteptare decodare (fir separat)",
+     "n": 224,
+     "p50": 0,
+     "p95": 0,
+     "max": 6
+    },
+    {
+     "grup": "pagina",
+     "nume": "Decodare JPEG (fir separat)",
+     "n": 224,
+     "p50": 5,
+     "p95": 11,
+     "max": 114
+    },
+    {
+     "grup": "pagina",
+     "nume": "Fir separat → pagină",
+     "n": 224,
+     "p50": 0.099853515625,
+     "p95": 6.099853515625,
+     "max": 101.099853515625
+    },
+    {
+     "grup": "pagina",
+     "nume": "Așteptare până la desenare",
+     "n": 189,
+     "p50": 9,
+     "p95": 16,
+     "max": 56
+    },
+    {
+     "grup": "pagina",
+     "nume": "Desenare (textură + render)",
+     "n": 189,
+     "p50": 1,
+     "p95": 3,
+     "max": 85
+    },
+    {
+     "grup": "pagina",
+     "nume": "Până pe ecran (aprox.)",
+     "n": 189,
+     "p50": 14,
+     "p95": 16,
+     "max": 22
+    },
+    {
+     "grup": "total",
+     "nume": "TOTAL citire → ecran",
+     "n": 189,
+     "p50": 474.822021484375,
+     "p95": 596.625244140625,
+     "max": 669.51220703125
+    },
+    {
+     "grup": "total",
+     "nume": "TOTAL fără avans",
+     "n": 189,
+     "p50": 83.21696281433105,
+     "p95": 168.33425903320312,
+     "max": 224.73365020751953
+    }
+   ]
+  },
+  "texte": {
+   "etape": [
+    {
+     "grup": "server",
+     "nume": "Codare (text sau octeți)",
+     "n": 448,
+     "p50": 0.13899803161621094,
+     "p95": 0.3218650817871094,
+     "max": 0.9372234344482422
+    },
+    {
+     "grup": "coada",
+     "nume": "Așteptare la server",
+     "n": 448,
+     "p50": 0.21076202392578125,
+     "p95": 0.3693103790283203,
+     "max": 1.5277862548828125
+    },
+    {
+     "grup": "transport",
+     "nume": "Transport",
+     "n": 448,
+     "p50": 0.196533203125,
+     "p95": 1.37646484375,
+     "max": 5.139404296875
+    },
+    {
+     "grup": "pagina",
+     "nume": "Decodare (fir separat)",
+     "n": 448,
      "p50": 0,
      "p95": 1,
      "max": 1
@@ -895,400 +1253,42 @@
     {
      "grup": "pagina",
      "nume": "Fir separat → pagină",
-     "n": 344,
-     "p50": 1,
-     "p95": 8,
-     "max": 11
+     "n": 448,
+     "p50": 0.099853515625,
+     "p95": 6.099853515625,
+     "max": 12.099853515625
     },
     {
      "grup": "pagina",
      "nume": "Așteptare până la aplicare",
-     "n": 344,
-     "p50": 8,
-     "p95": 14,
-     "max": 20
+     "n": 448,
+     "p50": 9,
+     "p95": 15,
+     "max": 66
     },
     {
      "grup": "pagina",
      "nume": "Aplicare (pune, bălți)",
-     "n": 344,
-     "p50": 0,
-     "p95": 1,
-     "max": 5
-    },
-    {
-     "grup": "total",
-     "nume": "TOTAL citire → date aplicate",
-     "n": 344,
-     "p50": 98.158203125,
-     "p95": 158.732177734375,
-     "max": 239.326171875
-    }
-   ],
-   "canale": {
-    "points": {
-     "pe_s": 8.7,
-     "kb_s": 35.67783203125,
-     "decodare_ms": {
-      "n": 87,
-      "p50": 0,
-      "p95": 0,
-      "max": 1
-     },
-     "inlocuite": 0
-    },
-    "flow": {
-     "pe_s": 8.7,
-     "kb_s": 117.416015625,
-     "decodare_ms": {
-      "n": 87,
-      "p50": 0,
-      "p95": 1,
-      "max": 1
-     },
-     "inlocuite": 0
-    },
-    "field": {
-     "pe_s": 8.7,
-     "kb_s": 59.60859375,
-     "decodare_ms": {
-      "n": 87,
-      "p50": 0,
-      "p95": 0,
-      "max": 1
-     },
-     "inlocuite": 0
-    },
-    "presiune": {
-     "pe_s": 8.7,
-     "kb_s": 88.665234375,
-     "decodare_ms": {
-      "n": 87,
-      "p50": 0,
-      "p95": 0,
-      "max": 1
-     },
-     "inlocuite": 0
-    }
-   }
-  },
-  "bucla": {
-   "fps": 55.55555555555556,
-   "interval_ms": {
-    "n": 565,
-    "p50": 18,
-    "p95": 19,
-    "max": 53
-   },
-   "cpu_ms": {
-    "n": 565,
-    "p50": 7,
-    "p95": 11,
-    "max": 28
-   },
-   "parti": {
-    "mesaje": {
-     "n": 565,
-     "p50": 0,
-     "p95": 1,
-     "max": 5
-    },
-    "netezire + plasă": {
-     "n": 565,
-     "p50": 0,
-     "p95": 1,
-     "max": 5
-    },
-    "perle + valuri": {
-     "n": 565,
-     "p50": 2,
-     "p95": 3,
-     "max": 12
-    },
-    "linii, trasee, alerte": {
-     "n": 565,
-     "p50": 1,
-     "p95": 2,
-     "max": 8
-    },
-    "render fluid": {
-     "n": 565,
-     "p50": 1,
-     "p95": 1,
-     "max": 8
-    },
-    "panou video": {
-     "n": 565,
-     "p50": 1,
-     "p95": 3,
-     "max": 20
-    },
-    "plan + grafic": {
-     "n": 565,
-     "p50": 2,
-     "p95": 3,
-     "max": 11
-    }
-   },
-   "gpu_ms": {
-    "fluid": {
-     "n": 566,
-     "p50": 0.614112,
-     "p95": 3.326816,
-     "max": 16.682272
-    },
-    "panou video": {
-     "n": 566,
-     "p50": 0.33744,
-     "p95": 3.362048,
-     "max": 28.003936
-    }
-   },
-   "gpu_disponibil": true,
-   "rezolutie": 1,
-   "varfuri": 200000,
-   "sarcini_lungi": {
-    "nr": 0,
-    "ms_pe_s": 0
-   }
-  },
-  "server": {
-   "coada_max": 4,
-   "inlocuite": 0,
-   "mesaje_s": 61.44444444444444,
-   "cadre_s": 20.555555555555557,
-   "kb_s": 3232.1111111111113,
-   "trimitere_ms_p50": 0.12,
-   "trimitere_ms_max": 6.71,
-   "bucla_asyncio_ms_max": 16
-  },
-  "intentionat": {
-   "avans_ms": 518.7149047851562,
-   "netezire_campuri_ms": 440
-  },
-  "verdict": [
-   "Cel mai mult la imagine (p50): Detecție + viteze 68 ms · Encodare JPEG 11 ms · Așteptare până la desenare 11 ms",
-   "Desenarea: 56 fps (cadru la 18 ms), CPU 7,0 ms, GPU 1,0 ms, 200k vârfuri, rezoluție 100%.",
-   "15 cadre decodate și înlocuite înainte să fie desenate (în 10 s).",
-   "Întârziere pusă intenționat: imaginea 519 ms după date, câmpurile netezite ~440 ms."
-  ]
- },
- "Strada cu terase": {
-  "ceas": {
-   "ping_ms": 0,
-   "server_minus_pagina_ms": 0.22119140625
-  },
-  "cadre": {
-   "primite_s": 22.2,
-   "desenate_s": 18.5,
-   "sarite_nedecodate": 0,
-   "inlocuite_nedesenate": 37,
-   "mb_s": 2.4043955,
-   "kb_pe_cadru": 105.76767930039415,
-   "etape": [
-    {
-     "grup": "server",
-     "nume": "Citire cadru din video",
-     "n": 222,
-     "p50": 2.360105514526367,
-     "p95": 5.608558654785156,
-     "max": 11.209726333618164
-    },
-    {
-     "grup": "server",
-     "nume": "Detecție + viteze",
-     "n": 111,
-     "p50": 49.67308044433594,
-     "p95": 121.28114700317383,
-     "max": 181.24818801879883
-    },
-    {
-     "grup": "server",
-     "nume": "Motor: ρ, P, alerte",
-     "n": 111,
-     "p50": 4.197359085083008,
-     "p95": 6.783962249755859,
-     "max": 38.89155387878418
-    },
-    {
-     "grup": "server",
-     "nume": "Encodare JPEG",
-     "n": 222,
-     "p50": 7.163286209106445,
-     "p95": 11.193990707397461,
-     "max": 70.15275955200195
-    },
-    {
-     "grup": "server",
-     "nume": "Fir → bucla asyncio",
-     "n": 222,
-     "p50": 0.4715919494628906,
-     "p95": 1.0960102081298828,
-     "max": 4.890203475952148
-    },
-    {
-     "grup": "intentionat",
-     "nume": "Avans: imaginea ținută după date",
-     "n": 222,
-     "p50": 394.1802978515625,
-     "p95": 551.5739917755127,
-     "max": 695.5063343048096
-    },
-    {
-     "grup": "coada",
-     "nume": "Așteptare la server",
-     "n": 222,
-     "p50": 0.18787384033203125,
-     "p95": 0.3597736358642578,
-     "max": 1.4443397521972656
-    },
-    {
-     "grup": "transport",
-     "nume": "Transport",
-     "n": 222,
-     "p50": 1.634765625,
-     "p95": 3.75830078125,
-     "max": 17.885986328125
-    },
-    {
-     "grup": "pagina",
-     "nume": "Așteptare decodare (fir separat)",
-     "n": 222,
+     "n": 448,
      "p50": 0,
      "p95": 0,
-     "max": 17
-    },
-    {
-     "grup": "pagina",
-     "nume": "Decodare JPEG (fir separat)",
-     "n": 222,
-     "p50": 6,
-     "p95": 11,
-     "max": 27
-    },
-    {
-     "grup": "pagina",
-     "nume": "Fir separat → pagină",
-     "n": 222,
-     "p50": 1,
-     "p95": 7,
-     "max": 10
-    },
-    {
-     "grup": "pagina",
-     "nume": "Așteptare până la desenare",
-     "n": 185,
-     "p50": 11,
-     "p95": 16,
-     "max": 25
-    },
-    {
-     "grup": "pagina",
-     "nume": "Desenare (textură + render)",
-     "n": 185,
-     "p50": 1,
-     "p95": 2,
-     "max": 30
-    },
-    {
-     "grup": "pagina",
-     "nume": "Până pe ecran (aprox.)",
-     "n": 185,
-     "p50": 13,
-     "p95": 18,
-     "max": 73
-    },
-    {
-     "grup": "total",
-     "nume": "TOTAL citire → ecran",
-     "n": 185,
-     "p50": 471.373779296875,
-     "p95": 605.325439453125,
-     "max": 742.85595703125
-    },
-    {
-     "grup": "total",
-     "nume": "TOTAL fără avans",
-     "n": 185,
-     "p50": 85.4918270111084,
-     "p95": 165.28424453735352,
-     "max": 234.31138038635254
-    }
-   ]
-  },
-  "texte": {
-   "etape": [
-    {
-     "grup": "server",
-     "nume": "Codare (text sau octeți)",
-     "n": 444,
-     "p50": 0.13184547424316406,
-     "p95": 0.22125244140625,
-     "max": 0.3669261932373047
-    },
-    {
-     "grup": "coada",
-     "nume": "Așteptare la server",
-     "n": 444,
-     "p50": 0.21028518676757812,
-     "p95": 0.4038810729980469,
-     "max": 1.4505386352539062
-    },
-    {
-     "grup": "transport",
-     "nume": "Transport",
-     "n": 444,
-     "p50": 1.326171875,
-     "p95": 3.71728515625,
-     "max": 9.591796875
-    },
-    {
-     "grup": "pagina",
-     "nume": "Decodare (fir separat)",
-     "n": 444,
-     "p50": 0,
-     "p95": 1,
-     "max": 2
-    },
-    {
-     "grup": "pagina",
-     "nume": "Fir separat → pagină",
-     "n": 444,
-     "p50": 0,
-     "p95": 7,
-     "max": 9
-    },
-    {
-     "grup": "pagina",
-     "nume": "Așteptare până la aplicare",
-     "n": 444,
-     "p50": 9,
-     "p95": 13,
-     "max": 29
-    },
-    {
-     "grup": "pagina",
-     "nume": "Aplicare (pune, bălți)",
-     "n": 444,
-     "p50": 0,
-     "p95": 1,
      "max": 2
     },
     {
      "grup": "total",
      "nume": "TOTAL citire → date aplicate",
-     "n": 444,
-     "p50": 77.702880859375,
-     "p95": 150.121826171875,
-     "max": 201.7958984375
+     "n": 448,
+     "p50": 75.914794921875,
+     "p95": 155.531005859375,
+     "max": 202.0341796875
     }
    ],
    "canale": {
     "points": {
-     "pe_s": 11.1,
-     "kb_s": 21.0623046875,
+     "pe_s": 11.2,
+     "kb_s": 21.23486328125,
      "decodare_ms": {
-      "n": 111,
+      "n": 112,
       "p50": 0,
       "p95": 0,
       "max": 1
@@ -1296,34 +1296,34 @@
      "inlocuite": 0
     },
     "flow": {
-     "pe_s": 11.1,
-     "kb_s": 148.072265625,
+     "pe_s": 11.2,
+     "kb_s": 149.40625,
      "decodare_ms": {
-      "n": 111,
-      "p50": 0,
-      "p95": 1,
-      "max": 2
-     },
-     "inlocuite": 0
-    },
-    "field": {
-     "pe_s": 11.1,
-     "kb_s": 75.18515625,
-     "decodare_ms": {
-      "n": 111,
+      "n": 112,
       "p50": 0,
       "p95": 1,
       "max": 1
      },
      "inlocuite": 0
     },
-    "presiune": {
-     "pe_s": 11.1,
-     "kb_s": 111.823828125,
+    "field": {
+     "pe_s": 11.2,
+     "kb_s": 75.8625,
      "decodare_ms": {
-      "n": 111,
+      "n": 112,
       "p50": 0,
       "p95": 0,
+      "max": 1
+     },
+     "inlocuite": 0
+    },
+    "presiune": {
+     "pe_s": 11.2,
+     "kb_s": 112.83125,
+     "decodare_ms": {
+      "n": 112,
+      "p50": 0,
+      "p95": 1,
       "max": 1
      },
      "inlocuite": 0
@@ -1333,116 +1333,116 @@
   "bucla": {
    "fps": 55.55555555555556,
    "interval_ms": {
-    "n": 553,
+    "n": 543,
     "p50": 18,
     "p95": 19,
-    "max": 88
+    "max": 109
    },
    "cpu_ms": {
-    "n": 553,
-    "p50": 6,
-    "p95": 9,
-    "max": 50
+    "n": 543,
+    "p50": 4,
+    "p95": 8,
+    "max": 104
    },
    "parti": {
     "mesaje": {
-     "n": 553,
+     "n": 543,
      "p50": 0,
      "p95": 1,
-     "max": 2
-    },
-    "netezire + plasă": {
-     "n": 553,
-     "p50": 0,
-     "p95": 1,
-     "max": 4
-    },
-    "perle + valuri": {
-     "n": 553,
-     "p50": 2,
-     "p95": 3,
      "max": 7
     },
+    "netezire + plasă": {
+     "n": 543,
+     "p50": 0,
+     "p95": 1,
+     "max": 101
+    },
+    "perle + valuri": {
+     "n": 543,
+     "p50": 1,
+     "p95": 1,
+     "max": 10
+    },
     "linii, trasee, alerte": {
-     "n": 553,
+     "n": 543,
      "p50": 0,
      "p95": 1,
      "max": 7
     },
     "render fluid": {
-     "n": 553,
+     "n": 543,
      "p50": 1,
-     "p95": 1,
+     "p95": 2,
      "max": 11
     },
     "panou video": {
-     "n": 553,
+     "n": 543,
      "p50": 1,
      "p95": 2,
-     "max": 32
+     "max": 86
     },
     "plan + grafic": {
-     "n": 553,
-     "p50": 2,
+     "n": 543,
+     "p50": 1,
      "p95": 3,
-     "max": 7
+     "max": 18
     }
    },
    "gpu_ms": {
     "fluid": {
-     "n": 554,
-     "p50": 0.428864,
-     "p95": 3.254336,
-     "max": 19.47952
+     "n": 543,
+     "p50": 0.416096,
+     "p95": 4.140192,
+     "max": 87.77552
     },
     "panou video": {
-     "n": 554,
-     "p50": 0.343008,
-     "p95": 2.56512,
-     "max": 18.249088
+     "n": 544,
+     "p50": 0.499392,
+     "p95": 3.169984,
+     "max": 13.387456
     }
    },
    "gpu_disponibil": true,
    "rezolutie": 1,
-   "varfuri": 100000,
+   "varfuri": 50000,
    "sarcini_lungi": {
-    "nr": 1,
-    "ms_pe_s": 5
+    "nr": 2,
+    "ms_pe_s": 20.7
    }
   },
   "server": {
    "coada_max": 4,
    "inlocuite": 0,
-   "mesaje_s": 79.22222222222223,
-   "cadre_s": 26.333333333333332,
-   "kb_s": 3203.777777777778,
-   "trimitere_ms_p50": 0.11,
-   "trimitere_ms_max": 6.37,
-   "bucla_asyncio_ms_max": 21.3
+   "mesaje_s": 78.66666666666667,
+   "cadre_s": 26.22222222222222,
+   "kb_s": 3187.777777777778,
+   "trimitere_ms_p50": 0.12,
+   "trimitere_ms_max": 8.32,
+   "bucla_asyncio_ms_max": 20.1
   },
   "intentionat": {
-   "avans_ms": 394.1802978515625,
+   "avans_ms": 399.9342918395996,
    "netezire_campuri_ms": 440
   },
   "verdict": [
-   "Cel mai mult la imagine (p50): Detecție + viteze 50 ms · Până pe ecran (aprox.) 13 ms · Așteptare până la desenare 11 ms",
-   "Desenarea: 56 fps (cadru la 18 ms), CPU 6,0 ms, GPU 0,8 ms, 100k vârfuri, rezoluție 100%.",
-   "37 cadre decodate și înlocuite înainte să fie desenate (în 10 s).",
-   "Întârziere pusă intenționat: imaginea 394 ms după date, câmpurile netezite ~440 ms."
+   "Cel mai mult la imagine (p50): Detecție + viteze 49 ms · Până pe ecran (aprox.) 14 ms · Așteptare până la desenare 9,0 ms",
+   "Desenarea: 56 fps (cadru la 18 ms), CPU 4,0 ms, GPU 0,9 ms, 50k vârfuri, rezoluție 100%.",
+   "34 cadre decodate și înlocuite înainte să fie desenate (în 10 s).",
+   "Întârziere pusă intenționat: imaginea 400 ms după date, câmpurile netezite ~440 ms."
   ]
  },
  "Simulare": {
   "ceas": {
    "ping_ms": 0,
-   "server_minus_pagina_ms": -0.47265625
+   "server_minus_pagina_ms": 0.10986328125
   },
   "cadre": {
-   "primite_s": 16.1,
-   "desenate_s": 16,
+   "primite_s": 14.9,
+   "desenate_s": 14.7,
    "sarite_nedecodate": 0,
-   "inlocuite_nedesenate": 0,
-   "mb_s": 1.7427755,
-   "kb_pe_cadru": 105.70988815023291,
+   "inlocuite_nedesenate": 1,
+   "mb_s": 1.6130174,
+   "kb_pe_cadru": 105.71894662332215,
    "etape": [
     {
      "grup": "server",
@@ -1471,106 +1471,106 @@
     {
      "grup": "server",
      "nume": "Encodare JPEG",
-     "n": 161,
-     "p50": 2.3925304412841797,
-     "p95": 4.138946533203125,
-     "max": 12.34745979309082
+     "n": 149,
+     "p50": 2.449512481689453,
+     "p95": 4.6291351318359375,
+     "max": 10.560989379882812
     },
     {
      "grup": "server",
      "nume": "Fir → bucla asyncio",
-     "n": 161,
-     "p50": 0.5071163177490234,
-     "p95": 1.3604164123535156,
-     "max": 6.688117980957031
+     "n": 149,
+     "p50": 0.6096363067626953,
+     "p95": 12.094974517822266,
+     "max": 30.139684677124023
     },
     {
      "grup": "intentionat",
      "nume": "Avans: imaginea ținută după date",
-     "n": 161,
-     "p50": 345.54409980773926,
-     "p95": 421.10562324523926,
-     "max": 570.2307224273682
+     "n": 149,
+     "p50": 315.032958984375,
+     "p95": 342.7920341491699,
+     "max": 512.8440856933594
     },
     {
      "grup": "coada",
      "nume": "Așteptare la server",
-     "n": 161,
-     "p50": 0.035762786865234375,
-     "p95": 0.08487701416015625,
-     "max": 0.37097930908203125
+     "n": 149,
+     "p50": 0.5173683166503906,
+     "p95": 1.9197463989257812,
+     "max": 6.292104721069336
     },
     {
      "grup": "transport",
      "nume": "Transport",
-     "n": 161,
-     "p50": 8.293701171875,
-     "p95": 26.63134765625,
-     "max": 221.5361328125
+     "n": 149,
+     "p50": 1.30126953125,
+     "p95": 3.796142578125,
+     "max": 26.560791015625
     },
     {
      "grup": "pagina",
      "nume": "Așteptare decodare (fir separat)",
-     "n": 161,
+     "n": 149,
      "p50": 0,
      "p95": 0,
-     "max": 2
+     "max": 20
     },
     {
      "grup": "pagina",
      "nume": "Decodare JPEG (fir separat)",
-     "n": 161,
-     "p50": 8,
-     "p95": 16,
-     "max": 29
+     "n": 149,
+     "p50": 7,
+     "p95": 14,
+     "max": 78
     },
     {
      "grup": "pagina",
      "nume": "Fir separat → pagină",
-     "n": 161,
-     "p50": 12,
-     "p95": 27,
-     "max": 40
+     "n": 149,
+     "p50": 3.099853515625,
+     "p95": 13.099853515625,
+     "max": 40.099853515625
     },
     {
      "grup": "pagina",
      "nume": "Așteptare până la desenare",
-     "n": 160,
-     "p50": 16,
-     "p95": 31,
-     "max": 52
+     "n": 147,
+     "p50": 10,
+     "p95": 17,
+     "max": 61
     },
     {
      "grup": "pagina",
      "nume": "Desenare (textură + render)",
-     "n": 160,
+     "n": 147,
      "p50": 1,
-     "p95": 2,
-     "max": 6
+     "p95": 3,
+     "max": 7
     },
     {
      "grup": "pagina",
      "nume": "Până pe ecran (aprox.)",
-     "n": 160,
-     "p50": 7,
-     "p95": 11,
-     "max": 14
+     "n": 147,
+     "p50": 11,
+     "p95": 14,
+     "max": 38
     },
     {
      "grup": "total",
      "nume": "TOTAL citire → ecran",
-     "n": 160,
-     "p50": 440.451171875,
-     "p95": 549.363037109375,
-     "max": 678.81201171875
+     "n": 147,
+     "p50": 388.201171875,
+     "p95": 418.478759765625,
+     "max": 610.361572265625
     },
     {
      "grup": "total",
      "nume": "TOTAL fără avans",
-     "n": 160,
-     "p50": 95.07498359680176,
-     "p95": 129.87619590759277,
-     "max": 300.714147567749
+     "n": 147,
+     "p50": 67.75065994262695,
+     "p95": 102.05163192749023,
+     "max": 199.0874729156494
     }
    ]
   },
@@ -1587,50 +1587,50 @@
     {
      "grup": "coada",
      "nume": "Așteptare la server",
-     "n": 406,
-     "p50": 3.9680004119873047,
-     "p95": 8.361101150512695,
-     "max": 22.358179092407227
+     "n": 390,
+     "p50": 3.728628158569336,
+     "p95": 7.96198844909668,
+     "max": 49.338579177856445
     },
     {
      "grup": "transport",
      "nume": "Transport",
-     "n": 406,
-     "p50": 1.428955078125,
-     "p95": 5.65234375,
-     "max": 20.711669921875
+     "n": 390,
+     "p50": 1.26513671875,
+     "p95": 3.433837890625,
+     "max": 15.58349609375
     },
     {
      "grup": "pagina",
      "nume": "Decodare (fir separat)",
-     "n": 406,
+     "n": 390,
      "p50": 0,
      "p95": 1,
-     "max": 3
+     "max": 10
     },
     {
      "grup": "pagina",
      "nume": "Fir separat → pagină",
-     "n": 406,
-     "p50": 12,
-     "p95": 22,
-     "max": 34
+     "n": 390,
+     "p50": 2.099853515625,
+     "p95": 13.099853515625,
+     "max": 18.099853515625
     },
     {
      "grup": "pagina",
      "nume": "Așteptare până la aplicare",
-     "n": 406,
-     "p50": 7,
+     "n": 390,
+     "p50": 6,
      "p95": 12,
-     "max": 17
+     "max": 27
     },
     {
      "grup": "pagina",
      "nume": "Aplicare (pune, bălți)",
-     "n": 406,
-     "p50": 1,
-     "p95": 9,
-     "max": 14
+     "n": 390,
+     "p50": 0,
+     "p95": 2,
+     "max": 22
     },
     {
      "grup": "total",
@@ -1643,43 +1643,43 @@
    ],
    "canale": {
     "flow": {
-     "pe_s": 10.1,
-     "kb_s": 215.453515625,
+     "pe_s": 9.8,
+     "kb_s": 209.05390625,
      "decodare_ms": {
-      "n": 101,
+      "n": 98,
       "p50": 0,
       "p95": 1,
-      "max": 2
+      "max": 5
      },
-     "inlocuite": 0
+     "inlocuite": 1
     },
     "points": {
-     "pe_s": 10.1,
-     "kb_s": 410.34970703125,
+     "pe_s": 9.8,
+     "kb_s": 398.16240234375,
      "decodare_ms": {
-      "n": 101,
+      "n": 98,
       "p50": 0,
       "p95": 1,
-      "max": 3
+      "max": 10
      },
-     "inlocuite": 0
+     "inlocuite": 1
     },
     "field": {
-     "pe_s": 10.1,
-     "kb_s": 108.772265625,
+     "pe_s": 9.8,
+     "kb_s": 105.54140625,
      "decodare_ms": {
-      "n": 101,
+      "n": 98,
       "p50": 0,
       "p95": 1,
       "max": 1
      },
-     "inlocuite": 0
+     "inlocuite": 1
     },
     "presiune": {
-     "pe_s": 10.1,
-     "kb_s": 162.270703125,
+     "pe_s": 9.7,
+     "kb_s": 155.844140625,
      "decodare_ms": {
-      "n": 101,
+      "n": 97,
       "p50": 0,
       "p95": 1,
       "max": 1
@@ -1691,9 +1691,9 @@
      "kb_s": 0.15458984375,
      "decodare_ms": {
       "n": 2,
-      "p50": 0,
-      "p95": 0,
-      "max": 0
+      "p50": 1,
+      "p95": 1,
+      "max": 1
      },
      "inlocuite": 0
     }
@@ -1702,237 +1702,238 @@
   "bucla": {
    "fps": 55.55555555555556,
    "interval_ms": {
-    "n": 390,
+    "n": 536,
     "p50": 18,
-    "p95": 37,
-    "max": 71
+    "p95": 20,
+    "max": 88
    },
    "cpu_ms": {
-    "n": 390,
-    "p50": 19,
-    "p95": 32,
-    "max": 54
+    "n": 536,
+    "p50": 8,
+    "p95": 14,
+    "max": 80
    },
    "parti": {
     "mesaje": {
-     "n": 390,
+     "n": 536,
      "p50": 0,
-     "p95": 11,
-     "max": 18
+     "p95": 3,
+     "max": 29
     },
     "netezire + plasă": {
-     "n": 390,
+     "n": 536,
      "p50": 1,
      "p95": 1,
-     "max": 5
-    },
-    "perle + valuri": {
-     "n": 390,
-     "p50": 11,
-     "p95": 17,
-     "max": 30
-    },
-    "linii, trasee, alerte": {
-     "n": 390,
-     "p50": 1,
-     "p95": 2,
      "max": 6
     },
-    "render fluid": {
-     "n": 390,
+    "perle + valuri": {
+     "n": 536,
+     "p50": 2,
+     "p95": 4,
+     "max": 51
+    },
+    "linii, trasee, alerte": {
+     "n": 536,
      "p50": 1,
      "p95": 2,
      "max": 5
     },
+    "render fluid": {
+     "n": 536,
+     "p50": 1,
+     "p95": 2,
+     "max": 7
+    },
     "panou video": {
-     "n": 390,
-     "p50": 4,
-     "p95": 6,
-     "max": 18
+     "n": 536,
+     "p50": 3,
+     "p95": 5,
+     "max": 26
     }
    },
    "gpu_ms": {
     "fluid": {
-     "n": 391,
-     "p50": 4.069568,
-     "p95": 12.854624,
-     "max": 54.5312
+     "n": 538,
+     "p50": 3.488512,
+     "p95": 11.471328,
+     "max": 22.306272
     },
     "panou video": {
-     "n": 391,
-     "p50": 0.678528,
-     "p95": 5.601536,
-     "max": 16.961216
+     "n": 538,
+     "p50": 0.547648,
+     "p95": 3.719136,
+     "max": 10.40816
     }
    },
    "gpu_disponibil": true,
    "rezolutie": 1,
    "varfuri": 200000,
    "sarcini_lungi": {
-    "nr": 2,
-    "ms_pe_s": 10.7
+    "nr": 3,
+    "ms_pe_s": 19.6
    }
   },
   "server": {
-   "coada_max": 4,
-   "inlocuite": 42,
-   "mesaje_s": 66.88888888888889,
-   "cadre_s": 19.11111111111111,
-   "kb_s": 3075.8888888888887,
-   "trimitere_ms_p50": 0.22,
-   "trimitere_ms_max": 220.98,
-   "bucla_asyncio_ms_max": 179.7
+   "coada_max": 5,
+   "inlocuite": 50,
+   "mesaje_s": 66.77777777777777,
+   "cadre_s": 18.22222222222222,
+   "kb_s": 3000,
+   "trimitere_ms_p50": 0.24,
+   "trimitere_ms_max": 60.59,
+   "bucla_asyncio_ms_max": 222.7
   },
   "intentionat": {
-   "avans_ms": 345.54409980773926,
+   "avans_ms": 315.032958984375,
    "netezire_campuri_ms": 440
   },
   "verdict": [
-   "Cel mai mult la imagine (p50): Așteptare până la desenare 16 ms · Fir separat → pagină 12 ms · Transport 8,3 ms",
-   "Desenarea: 56 fps (cadru la 18 ms), CPU 19 ms, GPU 4,7 ms, 200k vârfuri, rezoluție 100%.",
-   "Întârziere pusă intenționat: imaginea 346 ms după date, câmpurile netezite ~440 ms."
+   "Cel mai mult la imagine (p50): Până pe ecran (aprox.) 11 ms · Așteptare până la desenare 10 ms · Decodare JPEG (fir separat) 7,0 ms",
+   "Desenarea: 56 fps (cadru la 18 ms), CPU 8,0 ms, GPU 4,0 ms, 200k vârfuri, rezoluție 100%.",
+   "1 cadre decodate și înlocuite înainte să fie desenate (în 10 s).",
+   "Întârziere pusă intenționat: imaginea 315 ms după date, câmpurile netezite ~440 ms."
   ]
  },
  "Concert": {
   "ceas": {
    "ping_ms": 0,
-   "server_minus_pagina_ms": -0.114013671875
+   "server_minus_pagina_ms": -0.09375
   },
   "cadre": {
-   "primite_s": 8.6,
-   "desenate_s": 7.7,
+   "primite_s": 18.2,
+   "desenate_s": 16.8,
    "sarite_nedecodate": 0,
-   "inlocuite_nedesenate": 9,
-   "mb_s": 0.8506644,
-   "kb_pe_cadru": 96.59615734011628,
+   "inlocuite_nedesenate": 14,
+   "mb_s": 1.9470065,
+   "kb_pe_cadru": 104.47107336023352,
    "etape": [
     {
      "grup": "server",
      "nume": "Citire cadru din video",
-     "n": 86,
-     "p50": 3.553628921508789,
-     "p95": 8.677005767822266,
-     "max": 10.437726974487305
+     "n": 182,
+     "p50": 3.4265518188476562,
+     "p95": 7.983922958374023,
+     "max": 12.782573699951172
     },
     {
      "grup": "server",
      "nume": "Detecție + viteze",
-     "n": 43,
-     "p50": 171.43917083740234,
-     "p95": 289.6895408630371,
-     "max": 304.32868003845215
+     "n": 91,
+     "p50": 56.958675384521484,
+     "p95": 150.97951889038086,
+     "max": 190.10448455810547
     },
     {
      "grup": "server",
      "nume": "Motor: ρ, P, alerte",
-     "n": 43,
-     "p50": 6.608247756958008,
-     "p95": 10.135650634765625,
-     "max": 12.134075164794922
+     "n": 91,
+     "p50": 4.22978401184082,
+     "p95": 6.815910339355469,
+     "max": 40.18759727478027
     },
     {
      "grup": "server",
      "nume": "Encodare JPEG",
-     "n": 86,
-     "p50": 11.13271713256836,
-     "p95": 18.155336380004883,
-     "max": 32.72080421447754
+     "n": 182,
+     "p50": 10.605573654174805,
+     "p95": 15.803337097167969,
+     "max": 32.737016677856445
     },
     {
      "grup": "server",
      "nume": "Fir → bucla asyncio",
-     "n": 86,
-     "p50": 0.5526542663574219,
-     "p95": 1.3687610626220703,
-     "max": 16.912221908569336
+     "n": 182,
+     "p50": 0.5443096160888672,
+     "p95": 1.1000633239746094,
+     "max": 2.9752254486083984
     },
     {
      "grup": "intentionat",
      "nume": "Avans: imaginea ținută după date",
-     "n": 86,
-     "p50": 1278.5534858703613,
-     "p95": 1558.16650390625,
-     "max": 1687.0965957641602
+     "n": 182,
+     "p50": 609.7140312194824,
+     "p95": 767.4908638000488,
+     "max": 857.8119277954102
     },
     {
      "grup": "coada",
      "nume": "Așteptare la server",
-     "n": 86,
-     "p50": 0.22339820861816406,
-     "p95": 0.37479400634765625,
-     "max": 1.1107921600341797
+     "n": 182,
+     "p50": 0.22459030151367188,
+     "p95": 0.3695487976074219,
+     "max": 3.448009490966797
     },
     {
      "grup": "transport",
      "nume": "Transport",
-     "n": 86,
-     "p50": 1.90771484375,
-     "p95": 6.068359375,
-     "max": 12.099609375
+     "n": 182,
+     "p50": 1.159423828125,
+     "p95": 3.793701171875,
+     "max": 14.20361328125
     },
     {
      "grup": "pagina",
      "nume": "Așteptare decodare (fir separat)",
-     "n": 86,
+     "n": 182,
      "p50": 0,
-     "p95": 1,
+     "p95": 0,
      "max": 1
     },
     {
      "grup": "pagina",
      "nume": "Decodare JPEG (fir separat)",
-     "n": 86,
+     "n": 182,
      "p50": 7,
-     "p95": 11,
-     "max": 23
+     "p95": 15,
+     "max": 121
     },
     {
      "grup": "pagina",
      "nume": "Fir separat → pagină",
-     "n": 86,
-     "p50": -0.10009765625,
-     "p95": 7.89990234375,
-     "max": 11.89990234375
+     "n": 182,
+     "p50": 0,
+     "p95": 10,
+     "max": 123
     },
     {
      "grup": "pagina",
      "nume": "Așteptare până la desenare",
-     "n": 77,
-     "p50": 12,
-     "p95": 17,
-     "max": 18
+     "n": 168,
+     "p50": 9,
+     "p95": 16,
+     "max": 123
     },
     {
      "grup": "pagina",
      "nume": "Desenare (textură + render)",
-     "n": 77,
+     "n": 168,
      "p50": 2,
-     "p95": 3,
-     "max": 6
+     "p95": 5,
+     "max": 8
     },
     {
      "grup": "pagina",
      "nume": "Până pe ecran (aprox.)",
-     "n": 77,
+     "n": 168,
      "p50": 14,
-     "p95": 16,
-     "max": 17
+     "p95": 17,
+     "max": 157
     },
     {
      "grup": "total",
      "nume": "TOTAL citire → ecran",
-     "n": 77,
-     "p50": 1424.154296875,
-     "p95": 1653.17138671875,
-     "max": 1738.82470703125
+     "n": 168,
+     "p50": 697.220947265625,
+     "p95": 844.375732421875,
+     "max": 903.471923828125
     },
     {
      "grup": "total",
      "nume": "TOTAL fără avans",
-     "n": 77,
-     "p50": 205.38227653503418,
-     "p95": 308.22765922546387,
-     "max": 371.160099029541
+     "n": 168,
+     "p50": 89.0413875579834,
+     "p95": 202.89366149902344,
+     "max": 301.93709564208984
     }
    ]
   },
@@ -1941,120 +1942,120 @@
     {
      "grup": "server",
      "nume": "Codare (text sau octeți)",
-     "n": 172,
-     "p50": 0.05507469177246094,
-     "p95": 0.08916854858398438,
-     "max": 1.2450218200683594
+     "n": 328,
+     "p50": 0.06818771362304688,
+     "p95": 0.10275840759277344,
+     "max": 0.1323223114013672
     },
     {
      "grup": "coada",
      "nume": "Așteptare la server",
-     "n": 215,
-     "p50": 0.1900196075439453,
-     "p95": 0.3581047058105469,
-     "max": 1.1212825775146484
+     "n": 419,
+     "p50": 0.18644332885742188,
+     "p95": 0.3521442413330078,
+     "max": 3.437519073486328
     },
     {
      "grup": "transport",
      "nume": "Transport",
-     "n": 215,
-     "p50": 1.44677734375,
-     "p95": 5.12353515625,
-     "max": 11.22509765625
+     "n": 419,
+     "p50": 0.900146484375,
+     "p95": 2.721923828125,
+     "max": 14.3994140625
     },
     {
      "grup": "pagina",
      "nume": "Decodare (fir separat)",
-     "n": 215,
+     "n": 419,
      "p50": 0,
-     "p95": 0,
+     "p95": 1,
      "max": 1
     },
     {
      "grup": "pagina",
      "nume": "Fir separat → pagină",
-     "n": 215,
-     "p50": -0.10009765625,
-     "p95": 3.89990234375,
-     "max": 6.89990234375
+     "n": 419,
+     "p50": 0,
+     "p95": 6,
+     "max": 16
     },
     {
      "grup": "pagina",
      "nume": "Așteptare până la aplicare",
-     "n": 215,
-     "p50": 6,
+     "n": 419,
+     "p50": 8,
      "p95": 15,
-     "max": 19
+     "max": 31
     },
     {
      "grup": "pagina",
      "nume": "Aplicare (pune, bălți)",
-     "n": 215,
+     "n": 419,
      "p50": 0,
      "p95": 0,
-     "max": 4
+     "max": 3
     },
     {
      "grup": "total",
      "nume": "TOTAL citire → date aplicate",
-     "n": 172,
-     "p50": 207.5634765625,
-     "p95": 281.8740234375,
-     "max": 324.704833984375
+     "n": 328,
+     "p50": 83.900146484375,
+     "p95": 172.220947265625,
+     "max": 223.80224609375
     }
    ],
    "canale": {
     "points": {
-     "pe_s": 4.3,
-     "kb_s": 1.99326171875,
+     "pe_s": 9.2,
+     "kb_s": 3.9869140625,
      "decodare_ms": {
-      "n": 43,
+      "n": 92,
       "p50": 0,
       "p95": 0,
       "max": 0
      },
      "inlocuite": 0
     },
-    "flow": {
-     "pe_s": 4.3,
-     "kb_s": 83.362109375,
-     "decodare_ms": {
-      "n": 43,
-      "p50": 0,
-      "p95": 1,
-      "max": 1
-     },
-     "inlocuite": 0
-    },
     "field": {
-     "pe_s": 4.3,
-     "kb_s": 42.142578125,
+     "pe_s": 9.2,
+     "kb_s": 90.1875,
      "decodare_ms": {
-      "n": 43,
+      "n": 92,
       "p50": 0,
-      "p95": 1,
+      "p95": 0,
       "max": 1
      },
      "inlocuite": 0
     },
     "presiune": {
-     "pe_s": 4.3,
-     "kb_s": 62.81953125,
+     "pe_s": 9.2,
+     "kb_s": 134.40703125,
      "decodare_ms": {
-      "n": 43,
+      "n": 92,
+      "p50": 0,
+      "p95": 1,
+      "max": 1
+     },
+     "inlocuite": 0
+    },
+    "suspecti": {
+     "pe_s": 9.1,
+     "kb_s": 6.41484375,
+     "decodare_ms": {
+      "n": 91,
       "p50": 0,
       "p95": 0,
       "max": 1
      },
      "inlocuite": 0
     },
-    "suspecti": {
-     "pe_s": 4.3,
-     "kb_s": 2.49453125,
+    "flow": {
+     "pe_s": 5.2,
+     "kb_s": 100.8125,
      "decodare_ms": {
-      "n": 43,
+      "n": 52,
       "p50": 0,
-      "p95": 0,
+      "p95": 1,
       "max": 1
      },
      "inlocuite": 0
@@ -2064,96 +2065,96 @@
   "bucla": {
    "fps": 55.55555555555556,
    "interval_ms": {
-    "n": 564,
+    "n": 516,
     "p50": 18,
-    "p95": 19,
-    "max": 77
+    "p95": 21,
+    "max": 151
    },
    "cpu_ms": {
-    "n": 564,
+    "n": 516,
     "p50": 3,
-    "p95": 6,
-    "max": 21
+    "p95": 11,
+    "max": 158
    },
    "parti": {
     "mesaje": {
-     "n": 564,
+     "n": 516,
      "p50": 0,
-     "p95": 0,
-     "max": 4
+     "p95": 1,
+     "max": 14
     },
     "netezire + plasă": {
-     "n": 564,
+     "n": 516,
      "p50": 0,
      "p95": 1,
-     "max": 3
-    },
-    "perle + valuri": {
-     "n": 564,
-     "p50": 1,
-     "p95": 2,
      "max": 5
     },
-    "linii, trasee, alerte": {
-     "n": 564,
-     "p50": 0,
-     "p95": 1,
-     "max": 4
-    },
-    "render fluid": {
-     "n": 564,
+    "perle + valuri": {
+     "n": 516,
      "p50": 1,
      "p95": 1,
-     "max": 9
+     "max": 71
+    },
+    "linii, trasee, alerte": {
+     "n": 516,
+     "p50": 0,
+     "p95": 1,
+     "max": 87
+    },
+    "render fluid": {
+     "n": 516,
+     "p50": 1,
+     "p95": 2,
+     "max": 103
     },
     "panou video": {
-     "n": 564,
-     "p50": 0,
-     "p95": 3,
-     "max": 10
+     "n": 516,
+     "p50": 1,
+     "p95": 7,
+     "max": 157
     }
    },
    "gpu_ms": {
     "fluid": {
-     "n": 565,
-     "p50": 1.172352,
-     "p95": 4.024352,
-     "max": 19.207104
+     "n": 517,
+     "p50": 0.568928,
+     "p95": 6.185248,
+     "max": 34.33248
     },
     "panou video": {
-     "n": 565,
-     "p50": 0.227872,
-     "p95": 2.076608,
-     "max": 100.175808
+     "n": 517,
+     "p50": 0.49536,
+     "p95": 3.957888,
+     "max": 77.407296
     }
    },
    "gpu_disponibil": true,
-   "rezolutie": 1,
-   "varfuri": 200000,
+   "rezolutie": 0.7,
+   "varfuri": 25000,
    "sarcini_lungi": {
-    "nr": 0,
-    "ms_pe_s": 0
+    "nr": 8,
+    "ms_pe_s": 83.4
    }
   },
   "server": {
    "coada_max": 4,
    "inlocuite": 0,
-   "mesaje_s": 35.875,
-   "cadre_s": 10.25,
-   "kb_s": 1215.625,
-   "trimitere_ms_p50": 0.12,
-   "trimitere_ms_max": 6.41,
-   "bucla_asyncio_ms_max": 20.4
+   "mesaje_s": 71,
+   "cadre_s": 21.666666666666668,
+   "kb_s": 2633.8888888888887,
+   "trimitere_ms_p50": 0.15,
+   "trimitere_ms_max": 6.05,
+   "bucla_asyncio_ms_max": 61.6
   },
   "intentionat": {
-   "avans_ms": 1278.5534858703613,
+   "avans_ms": 609.7140312194824,
    "netezire_campuri_ms": 440
   },
   "verdict": [
-   "Cel mai mult la imagine (p50): Detecție + viteze 171 ms · Până pe ecran (aprox.) 14 ms · Așteptare până la desenare 12 ms",
-   "Desenarea: 56 fps (cadru la 18 ms), CPU 3,0 ms, GPU 1,4 ms, 200k vârfuri, rezoluție 100%.",
-   "9 cadre decodate și înlocuite înainte să fie desenate (în 10 s).",
-   "Întârziere pusă intenționat: imaginea 1279 ms după date, câmpurile netezite ~440 ms."
+   "Cel mai mult la imagine (p50): Detecție + viteze 57 ms · Până pe ecran (aprox.) 14 ms · Encodare JPEG 11 ms",
+   "Desenarea: 56 fps (cadru la 18 ms), CPU 3,0 ms, GPU 1,1 ms, 25k vârfuri, rezoluție 70%.",
+   "14 cadre decodate și înlocuite înainte să fie desenate (în 10 s).",
+   "Întârziere pusă intenționat: imaginea 610 ms după date, câmpurile netezite ~440 ms."
   ]
  }
 }

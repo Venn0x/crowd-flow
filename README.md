@@ -53,6 +53,7 @@ Cât durează fiecare etapă, pe calculatorul tău: deschide `/clip?masoara` (ve
 | `calibreaza.py`, `calib_clipuri.json` | scara în metri, din dungile trecerii de pietoni |
 | `detectii.py`, `detectii/` | detecțiile calculate dinainte |
 | `test_motor.py` | testul motorului |
+| `diagnoza.py` | de ce nu pleacă o alertă deși grila arată risc |
 
 ## Pe Redis-ul echipei (cu WireGuard pornit)
 
