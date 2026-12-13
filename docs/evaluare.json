@@ -1,0 +1,102 @@
+{
+ "commit": "ce5eff3",
+ "data": "2026-12-13T03:16",
+ "sim densitate info": {
+  "median_s": 20.25,
+  "min_s": 20.1,
+  "max_s": 20.7,
+  "avans_median_s": 19.75,
+  "seeds": 10
+ },
+ "sim presiune info": {
+  "median_s": 25.1,
+  "min_s": 25.1,
+  "max_s": 25.1,
+  "avans_median_s": 14.899999999999999,
+  "seeds": 1
+ },
+ "sim presiune atentie": {
+  "median_s": 25.8,
+  "min_s": 25.3,
+  "max_s": 26.4,
+  "avans_median_s": 14.2,
+  "seeds": 10
+ },
+ "sim presiune critic": {
+  "median_s": 28.15,
+  "min_s": 27.5,
+  "max_s": 28.6,
+  "avans_median_s": 11.850000000000001,
+  "seeds": 10
+ },
+ "total Alerte critice": {
+  "minute": 28.565,
+  "episoade": 0,
+  "pe_ora": 0.0,
+  "ic95": [
+   0.0,
+   7.748390241443588
+  ]
+ },
+ "total Alerte de presiune sau densitate, atenție sau critic": {
+  "minute": 28.565,
+  "episoade": 0,
+  "pe_ora": 0.0,
+  "ic95": [
+   0.0,
+   7.748390241443588
+  ]
+ },
+ "total Semnul timpuriu „valuri”, filmări dense (ρ max ≥ 3/m²)": {
+  "minute": 14.345,
+  "episoade": 20,
+  "pe_ora": 83.65284071104914,
+  "ic95": [
+   51.097328346060415,
+   129.19502782575643
+  ]
+ },
+ "total Semnul timpuriu „valuri”, filmări rare (ρ max < 3/m²)": {
+  "minute": 14.22,
+  "episoade": 1,
+  "pe_ora": 4.219409282700422,
+  "ic95": [
+   0.10682619402653956,
+   23.509043843624042
+  ]
+ },
+ "false HT21": {
+  "minute": 2.566666666666667,
+  "alarme": 0,
+  "pe_ora": 0.0,
+  "ic95": [
+   0.0,
+   86.23354568058551
+  ],
+  "tipuri": {}
+ },
+ "false Lyon, densitate mare": {
+  "minute": 14.345,
+  "alarme": 20,
+  "pe_ora": 83.65284071104914,
+  "ic95": [
+   51.097328346060415,
+   129.19502782575643
+  ],
+  "tipuri": {
+   "valuri atentie": 20
+  }
+ },
+ "false Lyon, densitate mică (ρ max < 3/m²)": {
+  "minute": 11.653333333333334,
+  "alarme": 1,
+  "pe_ora": 5.148741418764302,
+  "ic95": [
+   0.13035484660103483,
+   28.686951097511486
+  ],
+  "tipuri": {
+   "valuri atentie": 1
+  }
+ }
+}
