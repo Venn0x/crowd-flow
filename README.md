@@ -44,7 +44,7 @@ web/fluid.js        pagina: filmarea, fluidul (three.js), planul, graficul
 | `web/` | pagina și fluidul 3D |
 | `motor.py` | densitatea, debitul, presiunea (Helbing 2007), alertele. Schema lor: [docs/ALERTE.md](docs/ALERTE.md) |
 | `agresiv.py` | schelete și regula pentru îmbrânceli |
-| `generator.py` | mulțimea simulată |
+| `generator.py` | mulțimea simulată. Date noi (Lyon, Jülich): [docs/DATE_NOI.md](docs/DATE_NOI.md) |
 | `calibreaza.py`, `calib_clipuri.json` | scara în metri, din dungile trecerii de pietoni |
 | `detectii.py`, `detectii/` | detecțiile calculate dinainte |
 | `test_motor.py` | testul motorului |
