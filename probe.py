@@ -21,7 +21,7 @@ import detectii
 import server3d as S
 from agresiv import PRAG, Agresivi
 from comun import CELULA
-from motor import Motor, mesaje_camp
+from motor import Motor
 from vizual import CALIB_SIM, Farneback, citeste_calib, proiecteaza
 
 AICI = Path(__file__).parent
@@ -218,8 +218,7 @@ class Proba:
             iute.append(("points", {"feed": "cam1", "t": t, "points": p.round(2).tolist()}))
             if v is not None:
                 self.motor.flux(t, v[..., 0], v[..., 1])
-                vx, vy = ([[None if x != x else round(x, 3) for x in r] for r in v[..., i].tolist()] for i in (0, 1))
-                iute.append(("flow", {"feed": "cam1", "t": t, "celula": CELULA, "vx": vx, "vy": vy}))
+                iute.append(("flow", S.grile_flux({"feed": "cam1", "t": t, "celula": CELULA}, v[..., 0], v[..., 1])))
             corp = p
             if self.zoom and len(L):                     # de aproape un om ocupa mult loc: cap, umeri, coate, solduri
                 k = np.concatenate([o.ist[-1][1][[0, 5, 6, 7, 8, 11, 12]] for o in L if o.ist and o.ist[-1][0] == t] or [np.zeros((0, 3))])
@@ -230,10 +229,15 @@ class Proba:
             self.motor.puncte(t, corp.tolist())
             camp = self.motor.camp()
             if camp is not None:
-                iute += mesaje_camp(self.motor, camp)
+                iute += S.grile_camp(self.motor, camp)
                 if not self.zoom:                        # densitatea de aproape e doar orientativa: fara alerte din ea
                     iute += [("alerts", a) for a in self.motor.alerte(*camp)]
             mom["c2"] = S.moment()
+            # tot aici, pe fir, se fac si textele: bucla asyncio doar le trimite
+            mom["j0"] = S.moment()
+            iute, cu_cadrul = ([(k, d if isinstance(d, bytes) else json.dumps(d, ensure_ascii=False)) for k, d in lista]
+                               for lista in (iute, cu_cadrul))
+            mom["j1"] = S.moment()
         jpg = S.jpeg(c)
         mom["c3"] = S.moment()
         self.k, self.poz = self.k + 1, self.poz + 1
@@ -271,14 +275,12 @@ async def ruleaza(p):
         t, jpg, iute, cu_cadrul, mom = await asyncio.to_thread(p.pas)
         mom["c4"] = S.moment()
         for canal, d in iute:
-            j0 = S.moment()
-            s = json.dumps(d, ensure_ascii=False)
-            S.trimite(canal, s, mom | {"j0": j0, "j1": S.moment()})
+            S.trimite(canal, d, mom)
         coada.append((t, jpg, cu_cadrul, mom))
         while coada and coada[0][0] <= t - (S.AVANS if p.motor else 0):
             t1, j, m, mom1 = coada.popleft()
             for canal, d in m:
-                S.trimite(canal, json.dumps(d, ensure_ascii=False))
+                S.trimite(canal, d)
             S.trimite_cadru(t1, j, mom1)
         intarziere = ceas.time() - start - p.k / p.fps
         if intarziere > 0.5:
@@ -292,7 +294,9 @@ def main():
     a.add_argument("--port", type=int, default=8768)
     a.add_argument("--clip", type=int, default=0)
     a.add_argument("--live", action="store_true", help="detectie live si fara NVIDIA (incet)")
+    a.add_argument("--latime-video", type=int, default=S.LATIME_VIDEO, help="px, cat de lata pleaca imaginea spre pagina")
     a = a.parse_args()
+    S.LATIME_VIDEO = a.latime_video
     p = Proba(a.clip, a.live)
 
     async def alege(cerere):

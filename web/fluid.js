@@ -26,8 +26,20 @@ $('legenda').querySelector('i').style.background = `linear-gradient(90deg,${CULO
 if (new URLSearchParams(location.search).has('curat') || UNGHI) document.body.classList.add('curat');
 
 // ------------------------------------------------------------------ scena
+// Calitatea se adapteaza: cand un cadru dureaza peste ~24 ms, coboram o treapta (intai mai putine varfuri in
+// suprafata lichidului, apoi mai putini pixeli), iar cand e loc, urcam la loc.
+// ?varfuri=50000&rezolutie=0.7 o fixeaza (rezolutia e fractiune din pixelii ecranului).
+const PARAM = new URLSearchParams(location.search);
+const TREPTE = [[200000, 1], [100000, 1], [50000, 1], [50000, .85], [25000, .85], [25000, .7], [25000, .55]];
+const DPR = Math.min(devicePixelRatio, 2), FIX = PARAM.has('rezolutie') || PARAM.has('varfuri');
+let treapta = 0, [varfuri, scara] = TREPTE[0];
+if (FIX) {
+  varfuri = Math.min(Math.max(+PARAM.get('varfuri') || varfuri, 5000), 400000);
+  scara = Math.min(Math.max(+PARAM.get('rezolutie') || scara, 0.25), 1);
+}
 const render = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
-render.setPixelRatio(Math.min(devicePixelRatio, 2));
+render.setPixelRatio(DPR * scara);
+MS.calitate(varfuri, scara);
 render.toneMapping = THREE.NeutralToneMapping;
 document.body.prepend(render.domElement);
 const scena = new THREE.Scene();
@@ -88,6 +100,22 @@ function marime() {
 }
 addEventListener('resize', marime);
 marime();
+let mediu = 16.7, schimbat = 0, plafon = -1, plafonT = 0;     // plafon: treapta la care nu a tinut pasul
+function adapteaza(t, dt) {
+  if (FIX || !(dt > 0) || dt > 250) return;                  // tab ascuns sau pauza: nu conteaza
+  mediu += (dt - mediu) * 0.05;
+  if (t - schimbat < 1500) return;
+  if (t - plafonT > 30000) plafon = -1;                      // dupa 30 s mai incercam o data treapta de sus
+  let k = treapta;
+  if (mediu > 24 && treapta < TREPTE.length - 1) { plafon = treapta; plafonT = t; k++; }
+  else if (mediu < 18 && treapta > 0 && treapta - 1 > plafon && t - schimbat > 4000) k--;
+  if (k === treapta) return;
+  const v = varfuri;
+  treapta = k; [varfuri, scara] = TREPTE[k]; schimbat = t; mediu = 20;
+  if (varfuri !== v && nx) faSuprafata();
+  render.setPixelRatio(DPR * scara); stanga?.render.setPixelRatio(DPR * scara); marime();
+  MS.calitate(varfuri, scara);
+}
 
 // ------------------------------------------------------------------ shadere
 const uniforme = {
@@ -286,22 +314,27 @@ function pregateste(y, x) {
   textura?.dispose();
   textura = new THREE.DataTexture(acum, nx, ny, THREE.RGBAFormat, THREE.FloatType);
   uniforme.camp.value = textura; uniforme.dim.value.set(nx, ny);
-  if (suprafata) { scena.remove(suprafata); suprafata.geometry.dispose(); }
-  const w = nx / 2 + 2 * MARGINE, d = ny / 2 + 2 * MARGINE;
-  const pas = Math.max(0.055, Math.sqrt(w * d / 200000));
-  const geo = new THREE.PlaneGeometry(w, d, Math.round(w / pas), Math.round(d / pas)).translate(nx / 4, ny / 4, 0);
-  suprafata = new THREE.Mesh(geo, lichid);
-  suprafata.frustumCulled = false;
-  scena.add(suprafata);
+  faSuprafata();
   pregatesteSageti();
   pregatesteUnde();
-  stanga?.plasa(geo);
   if (UNGHI && calib) puneCamera();
   seminte();
   cum = new Float32Array(nx * ny * 2); phi = new Float32Array(nx * ny); treceri = 400;
   texC?.dispose();
   texC = new THREE.DataTexture(cum, nx, ny, THREE.RGFormat, THREE.FloatType);
   uniforme.cumulat.value = texC;
+}
+// Suprafata lichidului: fiecare varf face B-spline-ul si valurile in shader, deci numarul de varfuri costa mai mult
+// decat pixelii. Cate varfuri are hotaraste calitatea (adapteaza()).
+function faSuprafata() {
+  if (suprafata) { scena.remove(suprafata); suprafata.geometry.dispose(); }
+  const w = nx / 2 + 2 * MARGINE, d = ny / 2 + 2 * MARGINE;
+  const pas = Math.max(0.055, Math.sqrt(w * d / varfuri));
+  const geo = new THREE.PlaneGeometry(w, d, Math.round(w / pas), Math.round(d / pas)).translate(nx / 4, ny / 4, 0);
+  suprafata = new THREE.Mesh(geo, lichid);
+  suprafata.frustumCulled = false;
+  scena.add(suprafata);
+  stanga?.plasa(geo);
 }
 // Plasa e o tesatura stransa de multime: punctul x ajunge in X = x + grad(phi), iar ochiurile se micsoreaza
 // uniform cu radical(rho) daca lap(phi) = 2 (radical(rho / RHO_PLASA) - 1). Poisson prin SOR, pornit din cadrul trecut.
@@ -321,9 +354,9 @@ function strange(treceri) {
   texC.needsUpdate = true;
 }
 
-function pune(matrice, k) {
-  if (matrice.length !== ny || matrice[0].length !== nx) pregateste(matrice.length, matrice[0].length);
-  for (let j = 0, o = k; j < ny; j++) for (let i = 0; i < nx; i++, o += 4) nou[o] = matrice[j][i] ?? 0;
+function pune(g, k, gy, gx) {          // g: Float32Array gy x gx de la legatura.js, NaN unde nu se stie
+  if (gy !== ny || gx !== nx) pregateste(gy, gx);
+  for (let o = 0, p = k; o < g.length; o++, p += 4) { const v = g[o]; nou[p] = v === v ? v : 0; }
 }
 
 // Fiecare om are balta lui, oricat de singur ar fi. E doar desen: cifra de densitate ramane cea din motor.
@@ -512,16 +545,17 @@ const trasee = panglica(40 * 92, 1), cerc = panglica(4 * 140, 1);
 cerc.material.depthTest = false;       // inelul alertei se vede mereu, si din spatele valurilor
 const urme = new Map();        // id -> {x, y, tx, ty, t, drum}
 
-let risc = null;                // ultimul risc pe celule, din canalul "presiune"
+let risc = null, riscNx = 0;    // ultimul risc pe celule (Float32Array, randuri de riscNx), din canalul "presiune"
+const R = (i, j) => risc && i >= 0 && j >= 0 && j < riscNx && i * riscNx + j < risc.length ? risc[i * riscNx + j] : undefined;
 let zone = [];                 // alertele active: {x, y, r, sev, vazut, a}
 function intinde([i, j], nivel) {    // alerta da doar celula cea mai grava; zona e pata de risc din jurul ei
-  const prag = Math.max(1, Math.min(nivel, risc?.[i]?.[j] ?? 0));
-  if (!risc?.[i]?.[j]) return [(j + .5) / 2, (i + .5) / 2, 1.5];
+  const prag = Math.max(1, Math.min(nivel, R(i, j) || 0));
+  if (!R(i, j)) return [(j + .5) / 2, (i + .5) / 2, 1.5];
   const vazut = new Set([i * nx + j]), coada = [[i, j]]; let sx = 0, sy = 0;
   for (const [a, b] of coada) {
     sx += b + .5; sy += a + .5;
     for (const [p, q] of [[a + 1, b], [a - 1, b], [a, b + 1], [a, b - 1]])
-      if (risc[p]?.[q] >= prag && !vazut.has(p * nx + q)) { vazut.add(p * nx + q); coada.push([p, q]); }
+      if (R(p, q) >= prag && !vazut.has(p * nx + q)) { vazut.add(p * nx + q); coada.push([p, q]); }
   }
   return [sx / coada.length / 2, sy / coada.length / 2, Math.sqrt(coada.length / 4 / Math.PI)];
 }
@@ -699,14 +733,15 @@ const GLOB = globuri(90), GLOB_MIC = globuri(34);              // cele mici au p
 const fise = new Map(), mic = document.createElement('canvas'); mic.width = mic.height = 9;
 const CU_FETE = new URLSearchParams(location.search).has('fete');
 function decupeaza(cv, img, o, parte = 1) {      // parte: cat din inaltimea omului, de sus
-  const g = cv.getContext('2d'), [x0, y0, x1, yj] = o.cutie, y1 = y0 + (yj - y0) * parte, H = img.height, rap = cv.width / cv.height;
+  const s = img.width / calib.latime;            // imaginea vine micsorata (server3d.LATIME_VIDEO), cutiile sunt in pixeli de clip
+  const g = cv.getContext('2d'), [x0, y0, x1, yj] = o.cutie.map(v => v * s), y1 = y0 + (yj - y0) * parte, H = img.height, rap = cv.width / cv.height;
   let h = Math.min(Math.max(y1 - y0, (x1 - x0) / rap) * 1.15, H), w = Math.min(h * rap, img.width); h = w / rap;
   const a = Math.min(Math.max((x0 + x1) / 2 - w / 2, 0), img.width - w), b = Math.min(Math.max((y0 + y1) / 2 - h / 2, 0), H - h), k = cv.width / w;
   const ia = (dst, sx, sy, sw, sh, dx, dy, dw, dh) => {      // img e cu susul in jos
     dst.save(); dst.translate(0, dy + dh); dst.scale(1, -1); dst.drawImage(img, sx, H - sy - sh, sw, sh, dx, 0, dw, dh); dst.restore(); };
   ia(g, a, b, w, h, 0, 0, cv.width, cv.height);
   if (CU_FETE) return;
-  const [cx, cy, q] = o.cap, m = q * 1.15;                     // fata, pixelata, ca in privacy.py
+  const [cx, cy, q] = o.cap.map(v => v * s), m = q * 1.15;     // fata, pixelata, ca in privacy.py
   ia(mic.getContext('2d'), cx - m, cy - m, 2 * m, 2 * m, 0, 0, 9, 9);
   g.save(); g.beginPath(); g.arc((cx - a) * k, (cy - b) * k, m * k, 0, 7); g.clip(); g.imageSmoothingEnabled = false;
   g.drawImage(mic, (cx - a - m) * k, (cy - b - m) * k, 2 * m * k, 2 * m * k); g.restore();
@@ -761,7 +796,7 @@ function fasii(img, oameni) {
 }
 function panouStanga() {
   const r = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  r.setPixelRatio(Math.min(devicePixelRatio, 2));
+  r.setPixelRatio(DPR * scara);
   render.domElement.after(r.domElement);
   const sc = new THREE.Scene(), tex = new THREE.Texture();
   tex.colorSpace = THREE.SRGBColorSpace; tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter;
@@ -784,7 +819,7 @@ function panouStanga() {
   let globuri = [], oameni = [];                        // [x, y, raza] in pixeli de clip
   const inel = new THREE.Mesh(cerc.geometry, cerc.material); inel.frustumCulled = false; inel.renderOrder = 2;
   sc.add(inel);
-  let plasa = null, ultim = 0, afisat = -1;
+  let plasa = null;
   const arataPuncte = (d) => {
     globuri = (d.points ?? d.pts).map(([x, y]) => {
       P3.set(x - nx / 4, NIVEL_LICHID, y - ny / 4).applyMatrix4(camera.matrixWorldInverse);
@@ -797,14 +832,8 @@ function panouStanga() {
     render: r, strat, detectii: [], tClip: 0,
     suspecti(d) { tClip = d.tc; globuri = d.capete.map(([x, y, q]) => [x, y, Math.min(Math.max(q * .45, 9), 26)]); oameni = d.oameni; },
     plasa(geo) { if (plasa) sc.remove(plasa); plasa = new THREE.Mesh(geo, mat); plasa.frustumCulled = false; plasa.renderOrder = 1; sc.add(plasa); puneCamera(); },
-    async cadru(buf, r0) {
-      const { t, start, rec } = MS.cadru(buf, r0), nr = ++ultim, d0 = performance.now();
-      const bmp = await createImageBitmap(new Blob([new Uint8Array(buf, start)], { type: 'image/jpeg' }), { imageOrientation: 'flipY' });   // rasturnat, pentru textura; decupajele il intorc
-      MS.decodat(rec, d0);
-      if (nr < afisat) { MS.aruncat(rec); return bmp.close(); }
-      afisat = nr;
+    imagine({ t, bmp }) {        // ultimul cadru decodat de legatura.js (rasturnat, pentru textura); vine din aplica()
       tex.image?.close?.(); tex.image = bmp; tex.flipY = false; tex.needsUpdate = true; sc.background = tex;
-      MS.pus(rec);
       self.tClip = t;
       // detectiile cadrului aratat, nu ultimele sosite: raman lipite de capete
       let bun = null;
@@ -842,26 +871,27 @@ function panouStanga() {
 
 const scaraDens = r => r < 1 ? r * .02 : r < 2 ? .02 + (r - 1) * .02 : r < 4 ? .04 + (r - 2) * .03 : .1 + Math.min((r - 4) / 3, 1) * .1;   // 0, 1, 2, 4, 7
 // ------------------------------------------------------------------ legatura cu serverul
+// Grilele vin de la legatura.js ca (antet, {nume: Float32Array}); restul ca obiectul din JSON.
 let ultimT = 0, ultimMesaj = 0;
 const primeste = {
-  field(d) {
-    pune(d.densitate, 0); balti();
-    if (d.t < ultimT - 1) { $('alerte').replaceChildren(); zone = []; urme.clear(); }   // clipul a reinceput
-    ultimT = d.t;
+  field(a, g) {
+    if (!g.densitate) return;
+    pune(g.densitate, 0, a.ny, a.nx); balti();
+    if (a.t < ultimT - 1) { $('alerte').replaceChildren(); zone = []; urme.clear(); }   // clipul a reinceput
+    ultimT = a.t;
     $('stare').style.opacity = 0;
   },
-  presiune(d) {
-    risc = d.risc;
-    if (!calib?.sus) return pune(d.presiune, 1);
+  presiune(a, g) {
+    if (g.risc) { risc = g.risc; riscNx = a.nx; }
+    if (!calib?.sus) return g.presiune && pune(g.presiune, 1, a.ny, a.nx);
     // multime rara, filmata de sus: presiunea are sens abia de pe la 4 oameni/m2, deci culoarea arata densitatea
-    for (let o = 0; o < nou.length; o += 4) nou[o + 1] = scaraDens(nou[o]);
+    for (let o = 0; nou && o < nou.length; o += 4) nou[o + 1] = scaraDens(nou[o]);
   },
-  flow(d) { pune(d.vx, 2); pune(d.vy, 3); },
+  flow(a, g) { if (g.vx && g.vy) { pune(g.vx, 2, a.ny, a.nx); pune(g.vy, 3, a.ny, a.nx); } },
   calib: porneste,
   reincarca() { for (const [nr, f] of fise) inIstoric(nr, f); location.reload(); },
   suspecti(d) { stanga?.suspecti(d); },
   points(d) {
-    stanga?.detectii.push(d);
     puncte(d.points ?? d.pts);
     for (const { id, x, y } of d.tracks ?? []) {
       const u = urme.get(id);
@@ -871,21 +901,44 @@ const primeste = {
   },
   alerts: alerta,
 };
-function conecteaza() {
-  const s = new WebSocket(MS.url(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws${CLIP ? '?clip=1' : ''}`));
-  s.binaryType = 'arraybuffer';
-  s.onmessage = e => {
-    const r0 = performance.now();
-    if (typeof e.data !== 'string') { ultimMesaj = r0; stanga?.cadru(e.data, r0); return; }
-    const m = JSON.parse(e.data), p1 = performance.now(); ultimMesaj = p1;
-    if (m.canal[0] === '_') return MS.control(m.canal, m.date);    // _pong, _server: doar la ?masoara
-    primeste[m.canal]?.(m.date);
-    MS.text(m.canal, e.data.length, m.m, r0, p1, performance.now());
+// Ce vine de la legatura.js asteapta aici pana la urmatorul cadru desenat, care il aplica (aplica(), in bucla).
+// Din cadre si grile conteaza doar ultimul; alertele, calibrarea si restul se aplica toate, in ordine.
+const INLOCUIBILE = ['field', 'presiune', 'flow', 'points', 'suspecti'];   // in ordinea asta se aplica
+const ultime = new Map(), siruri = [];
+let cadruNou = null;
+const legatura = new Worker('/legatura.js');
+legatura.onmessage = e => {
+  const m = e.data, acum = performance.now();
+  ultimMesaj = acum;
+  if (m.tip === 'pong') return MS.pong(m);
+  if (m.tip === 'sarit') return MS.sarit(m.mom);
+  if (m.tip === 'cadru') {
+    if (!stanga) return m.bmp.close();
+    if (cadruNou) { cadruNou.bmp.close(); MS.inlocuit(cadruNou.rec); }
+    m.rec = MS.cadru(m, acum); cadruNou = m;
+    return;
+  }
+  if (m.canal === '_server') return MS.control(m.canal, m.date);
+  m.rec = MS.mesaj(m, acum);
+  if (m.canal === 'points') stanga?.detectii.push(m.date);      // pentru potrivirea cu cadrul le pastram pe toate
+  if (INLOCUIBILE.includes(m.canal)) {
+    if (ultime.has(m.canal)) MS.inlocuit(ultime.get(m.canal).rec);
+    ultime.set(m.canal, m);
+  } else siruri.push(m);
+};
+legatura.postMessage({ masoara: MS.activ,
+  url: MS.url(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws${CLIP ? '?clip=1' : ''}`) });
+function aplica() {
+  const una = m => {
+    const a0 = performance.now();
+    try { m.tip === 'grila' ? primeste[m.canal]?.(m.antet, m.grile) : primeste[m.canal]?.(m.date); }
+    catch (err) { console.error(`mesaj ${m.canal}`, err); }      // un mesaj stricat nu opreste desenarea
+    MS.aplicat(m.rec, a0);
   };
-  s.onclose = () => setTimeout(conecteaza, 1000);
-  MS.conectat(s);
+  for (const m of siruri.splice(0)) una(m);
+  for (const k of INLOCUIBILE) { const m = ultime.get(k); if (m) { ultime.delete(k); una(m); } }
+  if (cadruNou && stanga) { const m = cadruNou; cadruNou = null; stanga.imagine(m); MS.pus(m.rec); }
 }
-conecteaza();
 
 // ------------------------------------------------------------------ bucla
 const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), P3 = new THREE.Vector3(), OY = new THREE.Vector3(0, 1, 0);
@@ -894,6 +947,9 @@ let inainte = performance.now(), vRho = 0, vP = 0;
 function cadru(t) {
   requestAnimationFrame(cadru);
   MS.bucla(t);
+  adapteaza(t, t - inainte);
+  aplica();                            // ce a venit de la ultimul cadru: doar ultimele grile si ultima imagine
+  MS.parte('mesaje');
   const dt = Math.min((t - inainte) / 1000, 0.1); inainte = t;
   uniforme.timp.value += dt;
   uniforme.plasa.value += ((arata.plasa ? 1 : 0) - uniforme.plasa.value) * (1 - Math.exp(-dt * 6));

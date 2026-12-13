@@ -20,11 +20,12 @@ from collections import deque
 from pathlib import Path
 
 import cv2
+import numpy as np
 from aiohttp import WSMsgType, web
 
 from comun import CELULA, REDIS, text
 from generator import Multime, mesaje
-from motor import Motor, mesaje_camp
+from motor import Motor
 from vizual import CALIB_SIM, CameraSim, Farneback, alege_calib, citeste_calib, deschide
 
 WEB = Path(__file__).parent / "web"
@@ -41,52 +42,126 @@ def moment():
 
 
 def pune(q, mesaj):
-    """Un client lent pierde mesajele vechi, nu ii incetineste pe ceilalti."""
+    """Pentru coada spre Redis (--publica): cand e plina, pleaca cel mai vechi."""
     if q.full():
         q.get_nowait()
-        q.aruncate = getattr(q, "aruncate", 0) + 1      # numarate pentru ?masoara
     q.put_nowait(mesaj)
 
 
-# In coada clientului sta (mesaj, cand a intrat, m). m are momentele etapelor (moment()), cele de mai jos.
-# La ?masoara pleaca spre pagina, in aceasta ordine, plus intrarea in coada, iesirea din ea si lungimea ei.
+# Momentele etapelor (moment()), in ordinea in care pleaca spre pagina la ?masoara; dupa ele vin intrarea in
+# asteptare, iesirea din ea si cate mesaje asteptau.
 ETAPE = ("c0", "c1", "cd", "c2", "c3", "c4", "j0", "j1")
 #  c0 incepe citirea cadrului   c1 cadrul e citit   cd detectia si vitezele gata   c2 motorul gata
-#  c3 JPEG-ul gata   c4 bucla a primit rezultatul de pe fir   j0..j1 json.dumps pentru mesajele text
-MAGIC = b"CFM1"         # dupa t, la cadrele cu momente: MAGIC, n (uint32), n x float64, apoi JPEG-ul
+#  c3 JPEG-ul gata   c4 bucla a primit rezultatul de pe fir   j0..j1 transformarea in text sau octeti
+#
+# Mesajele binare au acelasi antet: tip (4 octeti, "JPEG" sau "GRIL"), n (uint32), t (float64), n momente
+# (float64, doar la ?masoara), apoi continutul. Fara ?masoara n = 0.
+LATIME_VIDEO = 1280     # px: imaginea pleaca spre pagina la cel mult atat; panoul video e cam de 1000 px pe ecran
+CALITATE_JPEG = 80
+INLOCUIBILE = {"cadru", "field", "presiune", "flow", "points", "suspecti"}   # din acestea conteaza doar ultimul
+LIPSA = {"u8": 255, "u16": 65535, "i16": -32768}                             # valoarea care inseamna NaN
+
+
+def binar(tip, t, continut):
+    return tip + struct.pack("<Id", 0, t) + continut
+
+
+def grile(canal, antet, *grile_):
+    """Campurile pe grid ca octeti in loc de JSON: (nume, matrice, tip, pas), cu valoarea = intreg x pas.
+
+    Pasul e rotunjirea pe care o aveau si in JSON, deci nu se pierde nimic; NaN pleaca drept LIPSA[tip].
+    Dupa antetul binar: lungimea L (uint32), antetul JSON pe L octeti, apoi grilele, fiecare de la un multiplu de 4.
+    """
+    ny, nx = np.shape(grile_[0][1])
+    parti, desc = [], []
+    for nume, a, tip, pas in grile_:
+        a = np.asarray(a, float)
+        dt, lipsa = np.dtype("<" + {"u8": "u1", "u16": "u2", "i16": "i2"}[tip]), LIPSA[tip]
+        info = np.iinfo(dt)
+        q = np.clip(np.round(np.nan_to_num(a, nan=0.0) / pas), info.min + (lipsa == info.min), info.max - (lipsa == info.max))
+        b = np.where(np.isfinite(a), q, lipsa).astype(dt).tobytes()
+        parti.append(b + b"\0" * (-len(b) % 4))
+        desc.append([nume, tip, pas])
+    j = json.dumps({**antet, "canal": canal, "ny": ny, "nx": nx, "grile": desc}, ensure_ascii=False).encode()
+    j += b" " * (-len(j) % 4)
+    return binar(b"GRIL", antet["t"], struct.pack("<I", len(j)) + j + b"".join(parti))
+
+
+def grile_camp(m, camp):
+    """Ca motor.mesaje_camp, dar binar: densitatea pe "field", presiunea si riscul pe "presiune"."""
+    rho, _, p, risc = camp
+    antet = {"feed": m.feed, "t": m.t, "celula": CELULA}
+    return [("field", grile("field", antet, ("densitate", rho, "u16", 0.01))),
+            ("presiune", grile("presiune", antet, ("presiune", p, "i16", 0.0001), ("risc", risc, "u8", 1)))]
+
+
+def grile_flux(antet, vx, vy):
+    return grile("flow", antet, ("vx", vx, "i16", 0.001), ("vy", vy, "i16", 0.001))
+
+
+class Client:
+    """Ce asteapta sa plece spre o pagina.
+
+    Din cadre si campuri asteapta doar ultimul: unul nou il inlocuieste pe cel vechi, deci o pagina lenta sare peste
+    cadre in loc sa le primeasca pe toate cu intarziere. Alertele, calibrarea si "reincarca" pleaca toate, in ordine.
+    """
+
+    def __init__(self, clip, masoara):
+        self.clip, self.masoara = clip, masoara
+        self.ultime, self.coada, self.semn = {}, deque(maxlen=500), asyncio.Event()
+        self.inlocuite = 0
+
+    def pune(self, canal, mesaj, m=None):
+        x = (mesaj, moment(), m)
+        if canal in INLOCUIBILE:
+            if self.ultime.pop(canal, None) is not None:
+                self.inlocuite += 1
+            self.ultime[canal] = x                    # la coada: pleaca in ordinea in care au venit
+        else:
+            self.coada.append(x)
+        self.semn.set()
+
+    def __len__(self):
+        return len(self.coada) + len(self.ultime)
+
+    async def urmatorul(self):
+        while not (self.coada or self.ultime):
+            self.semn.clear()
+            await self.semn.wait()
+        return self.coada.popleft() if self.coada else self.ultime.pop(next(iter(self.ultime)))
 
 
 def trimite(canal, date, m=None):
-    """date e deja text JSON."""
-    s, acum = '{"canal":"%s","date":%s}' % (canal, date), moment()
-    for q, _ in clienti.values():
-        pune(q, (s, acum, m))
+    """date e text JSON sau octeti (grile())."""
+    s = date if isinstance(date, bytes) else '{"canal":"%s","date":%s}' % (canal, date)
+    for c in clienti.values():
+        c.pune(canal, s, m)
 
 
 def vrea_clip():
-    return any(c for _, c in clienti.values())
+    return any(c.clip for c in clienti.values())
 
 
 def trimite_cadru(t, jpg, m=None):
-    b, acum = struct.pack("<d", t) + jpg, moment()
-    for q, clip in clienti.values():
-        if clip:
-            pune(q, (b, acum, m))
+    b = binar(b"JPEG", t, jpg)
+    for c in clienti.values():
+        if c.clip:
+            c.pune("cadru", b, m)
 
 
 def cu_momente(x, q0, q1, n, m):
-    """Mesajul cu momentele etapelor lipite: in antetul binar la cadre, ca "m" in plicul JSON la text."""
+    """Mesajul cu momentele etapelor: in antetul binar (n > 0), ca "m" in plicul JSON la text."""
     v = [(m or {}).get(k, 0.0) for k in ETAPE] + [q0, q1, float(n)]
     if isinstance(x, bytes):
-        return x[:8] + MAGIC + struct.pack(f"<I{len(v)}d", len(v), *v) + x[8:]
+        return x[:4] + struct.pack("<I", len(v)) + x[8:16] + struct.pack(f"<{len(v)}d", *v) + x[16:]
     return x[:-1] + ',"m":[%s]}' % ",".join("%.6f" % a for a in v)
 
 
 class Statistici:
     """Ce vede serverul pentru un client care masoara, pe ultima secunda."""
 
-    def __init__(self, q):
-        self.q, self.aruncate = q, 0
+    def __init__(self, c):
+        self.c, self.inlocuite = c, 0
         self.goleste()
 
     def goleste(self):
@@ -95,26 +170,26 @@ class Statistici:
     def trimis(self, x, n, durata):
         self.trimiteri.append(durata)
         self.octeti += len(x)
-        self.cadre += isinstance(x, bytes)
+        self.cadre += x[:4] == b"JPEG"
         self.coada_max = max(self.coada_max, n)
 
     def raport(self, intarziere_bucla):
         t = sorted(self.trimiteri) or [0.0]
-        toate = getattr(self.q, "aruncate", 0)
-        d = {"coada": self.q.qsize(), "coada_max": self.coada_max, "aruncate": toate - self.aruncate,
+        d = {"coada": len(self.c), "coada_max": self.coada_max, "inlocuite": self.c.inlocuite - self.inlocuite,
              "mesaje": len(self.trimiteri), "cadre": self.cadre, "kb": round(self.octeti / 1024),
              "trimitere_ms": [round(1000 * t[len(t) // 2], 2), round(1000 * t[-1], 2)],
              "bucla_ms": round(1000 * intarziere_bucla, 1)}
-        self.aruncate = toate
+        self.inlocuite = self.c.inlocuite
         self.goleste()
         return d
 
 
 def jpeg(cadru):
-    if cadru.shape[0] > 1080:
-        k = 1080 / cadru.shape[0]
+    """Cadrul pentru pagina: micsorat la LATIME_VIDEO (detectia a lucrat deja pe cel intreg)."""
+    if cadru.shape[1] > LATIME_VIDEO:
+        k = LATIME_VIDEO / cadru.shape[1]
         cadru = cv2.resize(cadru, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
-    return cv2.imencode(".jpg", cadru, [cv2.IMWRITE_JPEG_QUALITY, 85])[1].tobytes()
+    return cv2.imencode(".jpg", cadru, [cv2.IMWRITE_JPEG_QUALITY, CALITATE_JPEG])[1].tobytes()
 
 
 async def simulare(a):
@@ -139,12 +214,13 @@ async def simulare(a):
             m.flux(t, f["vx"], f["vy"])
             m.puncte(t, p["points"])
             camp = m.camp()
-            trimite("flow", json.dumps(f))
+            antet = {k: f[k] for k in ("feed", "t", "celula")}
+            trimite("flow", grile_flux(antet, np.asarray(f["vx"], float), np.asarray(f["vy"], float)))
             trimite("points", json.dumps(p))
             if a.publica:
                 pune(a.iesire, (("flow", text(f)), ("points", text(p))))
-            for canal, d in mesaje_camp(m, camp):
-                trimite(canal, json.dumps(d))
+            for canal, d in grile_camp(m, camp):
+                trimite(canal, d)
             for al in m.alerte(*camp):
                 trimite("alerts", json.dumps(al, ensure_ascii=False))
         if vrea_clip():
@@ -281,25 +357,25 @@ async def ws(cerere):
     """/ws?clip=1 primeste si cadrele. Cu &masoara=1: momentele etapelor, ping-uri pentru ceas, raport pe secunda."""
     s = web.WebSocketResponse(heartbeat=20, compress=False)
     await s.prepare(cerere)
-    q = asyncio.Queue(60)
     masoara = "masoara" in cerere.query
-    stat = Statistici(q)
+    c = Client("clip" in cerere.query, masoara)
+    stat = Statistici(c)
     if calibrare:
-        q.put_nowait((calibrare, moment(), None))
-    clienti[s] = (q, "clip" in cerere.query)
+        c.pune("calib", calibrare)
+    clienti[s] = c
 
     async def scrie():
         while True:
-            x, q0, m = await q.get()
+            x, q0, m = await c.urmatorul()
             if masoara:
                 q1 = moment()
-                x = cu_momente(x, q0, q1, q.qsize(), m)
+                x = cu_momente(x, q0, q1, len(c), m)
             await (s.send_bytes(x) if isinstance(x, bytes) else s.send_str(x))
             if masoara:
-                stat.trimis(x, q.qsize(), moment() - q1)
+                stat.trimis(x, len(c), moment() - q1)
 
     async def raporteaza():
-        """O data pe secunda: coada, ce s-a aruncat, cat a durat trimiterea, cat de ocupata e bucla asyncio."""
+        """O data pe secunda: ce astepta, ce s-a inlocuit, cat a durat trimiterea, cat de ocupata e bucla asyncio."""
         ceas = asyncio.get_running_loop()
         while True:
             intarziere = 0.0
