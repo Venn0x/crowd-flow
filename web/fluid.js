@@ -92,7 +92,7 @@ function marimeClip() {
   const g = 16, sus = calib.clipuri ? Math.max(92, $('clipuri').offsetHeight + 12 + 38) : 44;
   document.body.style.setProperty('--sus', sus + 'px');
   let w = (innerWidth - 3 * g) / 2, h = w / raport;
-  const loc = calib.clipuri ? 270 : 170;
+  const loc = calib.sim ? 350 : calib.clipuri ? 270 : 170;   // la simulare, sub grafic stau si alertele
   if (h > innerHeight - sus - loc) { h = innerHeight - sus - loc; w = h * raport; }
   const x0 = (innerWidth - 2 * w - g) / 2;
   cutie = { x: x0 + w + g, y: sus, w, h };
@@ -704,6 +704,7 @@ function porneste(c) {
       const [et, , nota] = $('vp').parentNode.children;
       et.textContent = 'Oameni în cadru'; nota.textContent = ''; $('et2').textContent = 'Fluid. Culoarea arată densitatea.';
     }
+    if (c.sim) { document.body.classList.add('sim'); planul = plan(true); }
     if (c.detectie?.includes('live')) { const e = document.createElement('div'); e.className = 'eticheta-panou'; e.id = 'mod'; e.textContent = c.detectie; document.body.append(e); }
     $('cifre').hidden = !!c.zoom;                          // de aproape nu avem scara masurata
     const n = c.clipuri.length, nume = document.createElement('b'), b = document.createElement('button'), ist = document.createElement('button');
@@ -727,7 +728,8 @@ function porneste(c) {
 }
 // Jumatatea de jos, la feed-urile filmate de sus: planul zonei in metri (camera "mutata" deasupra) si densitatea in timp.
 let planul = null;
-function plan() {
+function plan(sim = false) {           // simularea: mii de oameni si densitati pana la 10/m2
+  const MAX = sim ? 10 : 5, PAS = sim ? 2 : 1; let desenat = 0;
   const cv = document.createElement('canvas'), g = cv.getContext('2d'); cv.id = 'plan';
   $('fasii').append(cv);
   const ist = [], harta = document.createElement('canvas');
@@ -735,19 +737,25 @@ function plan() {
     const c = CULORI[k], d = CULORI[k + 1], h = (x, i) => parseInt(x.slice(i, i + 2), 16); return [1, 3, 5].map(i => h(c, i) * (1 - a) + h(d, i) * a); };
   return {
     pas(t, rho) { if (!ist.length || t - ist.at(-1)[0] > 250) { ist.push([t, rho]); if (ist.length > 240) ist.shift(); } },
-    deseneaza() {
+    deseneaza(t) {
+      if (sim && t - desenat < 60) return;           // datele vin la 10 Hz, iar 2400 de oameni costa
+      desenat = t;
       const dpr = Math.min(devicePixelRatio, 2), L = cv.clientWidth, A = cv.clientHeight;
       if (!L || !nx || real?.length !== nx * ny) return;
       if (cv.width !== Math.round(L * dpr) || cv.height !== Math.round(A * dpr)) { cv.width = L * dpr; cv.height = A * dpr; }
       g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, L, A);
-      const mx = nx / 2, my = ny / 2, mob = L < 700, sus = 34, jum = mob ? L : (L - 16) / 2, k = Math.min(jum / my, ((mob ? A / 2 : A) - sus - 4) / mx), w = my * k, h = mx * k;
+      // simularea e lata pe x, filmarile pe adancime: planul sta mereu culcat
+      const mx = (sim ? ny : nx) / 2, my = (sim ? nx : ny) / 2, mob = L < 700, sus = 34, jum = mob ? L : (L - 16) / 2, k = Math.min(jum / my, ((mob ? A / 2 : A) - sus - 4) / mx), w = my * k, h = mx * k,
+        om = sim ? Math.max(.7, Math.min(1.6, .1 * k)) : 3, hg = sim && !mob ? A - sus - 120 : h;   // hg: inaltimea graficului
+
       g.font = '15px "Segoe UI",sans-serif'; g.fillStyle = '#c6cee2';
-      g.fillText(mob ? `Planul zonei, de sus: ${Math.round(my)} × ${Math.round(mx)} m` : `Planul zonei, văzut perpendicular de sus: ${Math.round(my)} × ${Math.round(mx)} m. Camera e în stânga.`, 2, 20);
+      if (sim) g.fillText(`Planul zonei, de sus: ${Math.round(my)} × ${Math.round(mx)} m. Săgeata: drumul în 5 s.`, 2, 20, jum - 4);
+      else g.fillText(mob ? `Planul zonei, de sus: ${Math.round(my)} × ${Math.round(mx)} m` : `Planul zonei, văzut perpendicular de sus: ${Math.round(my)} × ${Math.round(mx)} m. Camera e în stânga.`, 2, 20);
       // harta de densitate; adancimea merge pe orizontala, ca planul sa fie lat
-      harta.width = ny; harta.height = nx;
-      const im = new ImageData(ny, nx);
+      harta.width = sim ? nx : ny; harta.height = sim ? ny : nx;
+      const im = new ImageData(harta.width, harta.height);
       for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
-        const r = real[j * nx + i], o = (i * ny + j) * 4, c = culoare(Math.max(r, 0));
+        const r = real[j * nx + i], o = (sim ? j * nx + i : i * ny + j) * 4, c = culoare(Math.max(r, 0));
         im.data.set([c[0], c[1], c[2], 255 * Math.min(Math.max((r - .1) / .9, 0), .85)], o);
       }
       harta.getContext('2d').putImageData(im, 0, 0);
@@ -757,21 +765,34 @@ function plan() {
       for (let x = 5; x < my; x += 5) { g.moveTo(x * k, sus); g.lineTo(x * k, sus + h); }
       for (let y = 5; y < mx; y += 5) { g.moveTo(0, sus + y * k); g.lineTo(w, sus + y * k); }
       g.stroke();
+      if (sim) {                       // prea multi oameni pentru un vector de fiecare: campul de viteze, din 2 in 2 metri
+        g.fillStyle = '#ffffff70'; g.beginPath();
+        for (const c of capete) if (c.viu) g.rect(c.x * k - om, sus + c.y * k - om, 2 * om, 2 * om);
+        g.fill(); g.beginPath();
+        for (let y = 1; y < mx; y += 2) for (let x = 1; x < my; x += 2) {
+          const [r, , vx, vy] = viteza(x, y), v = Math.hypot(vx, vy); if (r < .5 || v < .05) continue;
+          const d = Math.min(v * 5, 5) * k, a = Math.atan2(vy, vx), X = x * k + Math.cos(a) * d / 2, Y = sus + y * k + Math.sin(a) * d / 2, b = Math.min(5, d * .45);
+          g.moveTo(X - Math.cos(a) * d, Y - Math.sin(a) * d); g.lineTo(X, Y);
+          for (const u of [2.6, -2.6]) { g.moveTo(X, Y); g.lineTo(X + Math.cos(a + u) * b, Y + Math.sin(a + u) * b); }
+        }
+        g.lineCap = 'round'; g.strokeStyle = '#04060ccc'; g.lineWidth = 4; g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 1.8; g.stroke(); g.restore();
+      } else {
       g.strokeStyle = '#ffffffa0'; g.lineWidth = 1.5; g.beginPath();
       for (const c of capete) if (c.viu) { const [, , vx, vy] = viteza(c.x, c.y); g.moveTo(c.y * k, sus + c.x * k); g.lineTo((c.y + vy) * k, sus + (c.x + vx) * k); }
       g.stroke(); g.fillStyle = '#fff'; g.beginPath();
-      for (const c of capete) if (c.viu) { g.moveTo(c.y * k + 3, sus + c.x * k); g.arc(c.y * k, sus + c.x * k, 3, 0, 7); }
+      for (const c of capete) if (c.viu) { g.moveTo(c.y * k + om, sus + c.x * k); g.arc(c.y * k, sus + c.x * k, om, 0, 7); }
       g.fill(); g.restore();
+      }
       // densitatea maxima in ultimul minut, fata de prag
       if (mob) g.translate(0, sus + h + 18);
-      const x0 = mob ? 0 : jum + 16, gx = x0 + 26, gw = L - gx - 4, y = v => sus + h - 4 - v / 5 * (h - 12);
+      const x0 = mob ? 0 : jum + 16, gx = x0 + 26, gw = L - gx - 4, y = v => sus + hg - 4 - v / MAX * (hg - 12);
       g.fillStyle = '#c6cee2'; g.font = '15px "Segoe UI",sans-serif'; g.fillText('Densitatea maximă, ultimul minut (oameni/m²)', x0 + 2, 20);
       g.font = '13px "Segoe UI",sans-serif'; g.lineWidth = 1;
-      for (let v = 0; v <= 5; v++) { g.strokeStyle = v === 4 ? '#ff4f7a' : '#ffffff14'; g.beginPath(); g.moveTo(gx, y(v)); g.lineTo(gx + gw, y(v)); g.stroke(); g.fillStyle = v === 4 ? '#ff4f7a' : '#9aa6c3'; g.fillText(v, x0 + 6, y(v) + 4); }
+      for (let v = 0; v <= MAX; v += PAS) { g.strokeStyle = v === 4 ? '#ff4f7a' : '#ffffff14'; g.beginPath(); g.moveTo(gx, y(v)); g.lineTo(gx + gw, y(v)); g.stroke(); g.fillStyle = v === 4 ? '#ff4f7a' : '#9aa6c3'; g.fillText(v, x0 + 6, y(v) + 4); }
       g.fillStyle = '#ff4f7a'; g.fillText('prag: mulțimea începe să curgă', gx + 6, y(4) - 7);
       if (ist.length > 1) {
         const t1 = ist.at(-1)[0], X = t => gx + gw - (t1 - t) / 60000 * gw;
-        g.beginPath(); ist.forEach(([t, r], i) => i ? g.lineTo(X(t), y(Math.min(r, 5))) : g.moveTo(X(t), y(Math.min(r, 5))));
+        g.beginPath(); ist.forEach(([t, r], i) => i ? g.lineTo(X(t), y(Math.min(r, MAX))) : g.moveTo(X(t), y(Math.min(r, MAX))));
         g.strokeStyle = '#12a5d8'; g.lineWidth = 2.5; g.stroke();
       }
     },
@@ -1121,7 +1142,7 @@ function cadru(t) {
   MS.parte('render fluid');
   stanga?.deseneaza();
   MS.parte('panou video');
-  if (planul && nx) { planul.pas(t, vRho); planul.deseneaza(); MS.parte('plan + grafic'); }
+  if (planul && nx) { planul.pas(t, vRho); planul.deseneaza(t); MS.parte('plan + grafic'); }
   lucru = performance.now() - inceput;
 }
 requestAnimationFrame(cadru);

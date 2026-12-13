@@ -89,6 +89,10 @@ canvas{display:block;touch-action:none}
 .aplicatie #fasii{container-type:size}
 #fasii figure{height:auto;width:min(calc((100cqw - 60px) / 6),calc((100cqh - 30px) * .825))}
 .split #fasii figure canvas{flex:none;width:100%;height:auto;aspect-ratio:33/40}
+@media(max-width:1400px){.aplicatie #cifre{gap:16px;margin-left:8px}#clipuri{gap:10px}#clipuri button,#clipuri #deschide,#spre-alerte{padding:8px 12px}}
+/* simularea: planul in stanga, graficul in dreapta, alertele sub grafic */
+.sim.split #alerte{left:calc(50vw + 8px);right:16px;top:auto;bottom:12px;height:104px;overflow:hidden;align-content:start}
+.sim .al p{font-size:13px;line-height:1.35}
 /* telefon: clasa o pune marimeClip() sub 800 px */
 html:has(.mobil),body.mobil{overflow:visible;height:auto}
 body.mobil{min-height:calc(var(--jos) + 520px);overflow-x:hidden}
@@ -107,6 +111,8 @@ body.mobil{min-height:calc(var(--jos) + 520px);overflow-x:hidden}
 .mobil #fasii figcaption{font-size:12px}
 .mobil.split #alerte{left:8px;right:8px;width:auto;top:calc(var(--jos) + 16px);grid-template-columns:1fr}
 .mobil #inchide,.mobil #goleste{min-height:44px;padding:0 16px}
+.mobil.sim{min-height:calc(var(--jos) + 900px)}
+.mobil.sim.split #alerte{left:8px;right:8px;top:calc(var(--jos) + 530px);bottom:auto;height:auto}
 .mobil.cu-istoric #istoric{top:8px;left:8px;right:8px;bottom:8px;width:auto;z-index:9}
 </style>
 <script type="importmap">{"imports":{"three":"/vendor/three.module.js","three/addons/":"/vendor/jsm/"}}</script>
