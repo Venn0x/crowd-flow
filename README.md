@@ -10,6 +10,8 @@ python -m venv .venv
 .venv\Scripts\python probe.py
 ```
 
+**Pentru demo, cel mai fluid:** `python probe.py --din-fisier` (25 cadre/s și cu NVIDIA). Cifrele: [docs/MASURATORI.md](docs/MASURATORI.md).
+
 Deschide <http://localhost:8768/clip>. Săgeata dreapta schimbă filmarea. Alt port: `--port 8770`. Direct pe o filmare: `--clip 4` (simularea).
 
 **Nu ai nevoie de placă video.** Fără NVIDIA, pozițiile oamenilor vin din `detectii/`, calculate dinainte cu același model. Restul (viteze, densitate, presiune, alerte, 3D) se calculează pe loc. Pagina scrie în ce mod rulează. Cu NVIDIA și `requirements-live.txt`, detecția e live.
@@ -44,7 +46,7 @@ Cât durează fiecare etapă, pe calculatorul tău: deschide `/clip?masoara` (ve
 | `web/` | pagina și fluidul 3D |
 | `motor.py` | densitatea, debitul, presiunea (Helbing 2007), alertele. Schema lor: [docs/ALERTE.md](docs/ALERTE.md) |
 | `agresiv.py` | schelete și regula pentru îmbrânceli |
-| `generator.py` | mulțimea simulată |
+| `generator.py` | mulțimea simulată. Date noi (Lyon, Jülich): [docs/DATE_NOI.md](docs/DATE_NOI.md) |
 | `calibreaza.py`, `calib_clipuri.json` | scara în metri, din dungile trecerii de pietoni |
 | `detectii.py`, `detectii/` | detecțiile calculate dinainte |
 | `test_motor.py` | testul motorului |

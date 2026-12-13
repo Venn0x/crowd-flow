@@ -89,10 +89,10 @@ class Multime:
         return p, v
 
 
-def flux_pe_grid(p, v):
-    """Viteza medie pe celula, ca la fluxul optic. Golurile dintre oameni iau media vecinilor."""
-    ny, nx = FORMA
-    zona = ((0, ADANCIME), (0, LATIME))
+def flux_pe_grid(p, v, forma=FORMA):
+    """Viteza medie pe celula, ca la fluxul optic. Golurile dintre oameni iau media vecinilor. forma = (randuri y, coloane x)"""
+    ny, nx = forma
+    zona = ((0, ny * CELULA), (0, nx * CELULA))
     suma = lambda w: np.histogram2d(p[:, 1], p[:, 0], bins=(ny, nx), range=zona, weights=w)[0]
     n = suma(None)
     gn = gaussian_filter(n, 1.0, mode="constant")
@@ -100,7 +100,7 @@ def flux_pe_grid(p, v):
     for k in (0, 1):
         sv = suma(v[:, k])
         vecini = np.divide(gaussian_filter(sv, 1.0, mode="constant"), gn,
-                           out=np.zeros(FORMA), where=gn > 1e-3)
+                           out=np.zeros(forma), where=gn > 1e-3)
         out.append(np.where(n > 0, sv / np.maximum(n, 1), vecini))
     return out
 

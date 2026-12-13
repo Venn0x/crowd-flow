@@ -134,9 +134,9 @@ class Urmaritor:
 
 
 class Proba:
-    def __init__(self, k, live=False):
+    def __init__(self, k, live=False, din_fisier=False):
         self.ales, self.generatie, self.gata = k, 0, {}
-        gpu = detectii.are_cuda()
+        gpu = detectii.are_cuda() and not din_fisier
         self.live = live or gpu
         self.mod = "gpu" if gpu else "cpu" if live else "fisier"
         if self.live:
@@ -285,7 +285,7 @@ async def ruleaza(p):
         intarziere = ceas.time() - start - p.k / p.fps
         if intarziere > 0.5:
             start += intarziere                          # placa nu tine pasul: nu fugim dupa ceas
-        await asyncio.sleep(max(0.001, -intarziere))
+        await asyncio.sleep(max(0, -intarziere))         # 0, nu 0.001: pe Windows un somn de 1 ms tine ~8 ms
 
 
 def main():
@@ -294,10 +294,11 @@ def main():
     a.add_argument("--port", type=int, default=8768)
     a.add_argument("--clip", type=int, default=0)
     a.add_argument("--live", action="store_true", help="detectie live si fara NVIDIA (incet)")
+    a.add_argument("--din-fisier", action="store_true", help="detectiile salvate, chiar daca ai NVIDIA: 25 cadre/s stabil")
     a.add_argument("--latime-video", type=int, default=S.LATIME_VIDEO, help="px, cat de lata pleaca imaginea spre pagina")
     a = a.parse_args()
     S.LATIME_VIDEO = a.latime_video
-    p = Proba(a.clip, a.live)
+    p = Proba(a.clip, a.live, a.din_fisier)
 
     async def alege(cerere):
         k = int(cerere.match_info["k"])

@@ -1,67 +1,76 @@
-# Unde se pierde timpul: măsurători
+# Unde e lag-ul
 
-Deschide pagina cu `?masoara`: <http://localhost:8768/clip?masoara>. În colțul din dreapta jos apare un panou cu fiecare etapă (p50, p95, max în ms, pe ultimele 10 s). Tasta **M** ascunde panoul. **Copiază raportul** pune tot raportul ca JSON în clipboard. **Descarcă CSV** salvează fiecare cadru, etapă cu etapă. Din consolă: `masuratori.raport()`.
+Măsurat pe PC-ul lui Mihai (RTX 5070), 13 decembrie, ora 02:45–03:00, pagina 1920×1080 în Chrome fără fereastră, câte 15 s pe filmare. În același timp rulau încă două instanțe ale aplicației, deci cifrele live sunt mai proaste decât pe un PC liber.
 
-Fără `?masoara` nu se schimbă nimic: serverul trimite exact mesajele de dinainte.
+„Rămâne în urmă” = cât se adună între ceasul filmării și ceasul real în cele 15 s (mediana / p95), nu latența absolută.
 
-## Cum se măsoară
+| Filmare | Mod | Cadre/s trimise | Rămâne în urmă | Video | JSON | Decodare JPEG | JS pe cadru | Afișare |
+|---|---|---|---|---|---|---|---|---|
+| Shibuya, ora de vârf | live, înainte | 16,6 din 25 | 2,5 s / 4,7 s | 4,6 MB/s | 0,8 MB/s | 22 ms | 7 ms | 56 fps |
+| Shibuya, ora de vârf | live, după reparație | 19,9 din 25 | 1,3 s / 3,0 s | 5,7 MB/s | 1,0 MB/s | 20 ms | 7 ms | 55 fps |
+| Shibuya, ora de vârf | `--din-fisier` | **25 din 25** | **32 / 57 ms** | 7,2 MB/s | 1,2 MB/s | 19 ms | 8 ms | 55 fps |
+| Piață, noaptea | `--din-fisier` | 25 din 25 | 18 / 38 ms | 5,3 MB/s | 0,65 MB/s | 14 ms | 6 ms | 55 fps |
+| Simulare | oricare | 20 din 20 | 72 / 164 ms | 2,7 MB/s | 2,0 MB/s | 35 ms | **18 ms** | **35 fps** |
+| Concert | `--din-fisier` | 12 din 30 | 4,3 s / 8,2 s | 2,6 MB/s | 0,8 MB/s | 16 ms | 3 ms | 55 fps |
 
-Serverul notează momentul fiecărei etape (`server3d.moment()`, ceas cu rezoluție de microsecunde). La clienții care măsoară, momentele pleacă odată cu mesajul:
+## Ce înseamnă
 
-- **la cadre**: în antetul binar, după `t`, cu `CFM1`, `n`, apoi `n` valori float64;
-- **la text**: în câmpul `"m"` al plicului.
+1. **Pe filmările de sus, lag-ul e în backend, nu în browser.** Un cadru cu detecție durează ~74 ms, unul fără ~12 ms. Media trece de cele 40 ms disponibile la 25 fps.
+2. **Reparat:** `asyncio.sleep(0.001)` din `probe.py` dura ~7,5 ms pe Windows, la fiecare cadru.
+3. **Pentru demo:** `python probe.py --din-fisier`. Pagina scrie „detecții calculate dinainte”.
+4. **Rămas, simularea:** pagina desenează doar la ~35 fps; JS-ul ia 18 ms pe cadru, iar JSON-ul e cel mai mare (2 MB/s).
+5. **Rămas, concertul:** 12 cadre/s chiar și fără detecție live. Cauza nu e măsurată; suspect e fluxul optic din `FluxMobil`.
 
-Pagina adaugă momentele ei: primirea, decodarea, desenarea și afișarea. Ceasul serverului se aliniază cu al paginii prin ping-uri o dată pe secundă. Contează ping-ul cu drumul cel mai scurt, ca la NTP, deci merge și când pagina rulează pe alt calculator.
+Cifrele de mai sus vin dintr-un script separat. `?masoara` (mai jos) e pe branch-ul `rares`.
+
+## `?masoara`: fiecare etapă, în pagină
+
+Deschide pagina cu `?masoara`, de exemplu <http://localhost:8768/clip?masoara>. În colțul din dreapta jos apare un panou cu fiecare etapă (p50, p95, max în ms, pe ultimele 10 s). Tasta **M** ascunde panoul. **Copiază raportul** pune tot raportul ca JSON în clipboard. **Descarcă CSV** salvează fiecare cadru, etapă cu etapă. Din consolă: `masuratori.raport()`.
+
+Fără `?masoara` nu apare panoul, iar mesajele pleacă fără momente.
+
+Serverul notează momentul fiecărei etape (`server3d.moment()`, ceas cu rezoluție de microsecunde; `time.time()` pe Windows sare din 15,6 în 15,6 ms). La clienții care măsoară, momentele pleacă odată cu mesajul: la mesajele binare în antet, la cele text în câmpul `"m"`. Ceasul serverului se aliniază cu al paginii prin ping-uri o dată pe secundă. Contează ping-ul cu drumul cel mai scurt, ca la NTP, deci merge și când pagina rulează pe alt calculator.
 
 | Etapă | De unde până unde |
 |---|---|
 | Citire cadru | `video.read()` |
-| Detecție + viteze | capetele (GPU sau `detectii/`) și Urmaritor |
+| Detecție + viteze | capetele (GPU sau `detectii/`), `Urmaritor`, fluxul optic |
 | Motor | densitate, presiune, alerte |
-| Encodare JPEG | `S.jpeg()`, calitate 85, maxim 1080p |
+| Encodare JPEG | `S.jpeg()`: 1280 px lățime, calitate 80 |
 | Fir → buclă | până când bucla asyncio preia rezultatul |
 | Avans | cât stă imaginea pe loc după date (`AVANS`, intenționat) |
-| Coada serverului | coada clientului din `ws()`, 60 de locuri |
-| Transport + coada paginii | rețeaua plus cât așteaptă mesajul să fie preluat de firul principal al paginii |
-| Decodare JPEG | `createImageBitmap` |
-| Așteptare, desenare, pe ecran | până la cadrul de desenare, încărcarea texturii și render, până la cadrul următor |
+| Așteptare la server | cât stă mesajul în cutia clientului |
+| Transport | rețeaua, până la firul separat al paginii (`web/legatura.js`) |
+| Decodare | JPEG sau grile, în firul separat |
+| Fir separat → pagină | până când firul principal primește rezultatul |
+| Așteptare până la desenare / aplicare | până la următorul cadru desenat |
+| Desenare, pe ecran | textura și render, apoi până la cadrul următor |
 
-## Ce am măsurat (13 decembrie, laptopul lui Rareș)
+## Ce s-a schimbat pe branch-ul `rares` (punctul 2)
 
-Condiții:
-- placa Intel UHD integrată (browserul nu a folosit RTX 2050);
-- detecțiile citite din `detectii/`;
-- fereastra de 1920×1080, la 130%.
+- **Doar ultimul mesaj.** Fiecare client are o cutie cu un loc pe canal (cadru, field, presiune, flow, points, suspecti). Ce n-a plecat încă e înlocuit, nu pus la coadă, deci o pagină care îngheață nu mai adună secunde de întârziere. Alertele, calibrarea și `reincarca` pleacă toate, în ordine.
+- **Video mai mic.** JPEG la 1280 px lățime, calitate 80, adică ~100 kB pe cadru în loc de ~200 kB. Se schimbă cu `--latime-video`.
+- **Câmpurile pleacă binar.** Densitate, presiune, risc și viteze, cuantizate (u16, i16, u8), de ~3,5 ori mai mici decât JSON-ul. Codarea se face în firul lui `probe`, nu în bucla asyncio.
+- **Un fir separat în pagină** (`web/legatura.js`) ține WebSocket-ul și decodează JPEG-ul (unul odată, doar ultimul) și grilele. Firul principal doar desenează.
+- **Desenarea e decuplată de sosire.** Mesajele așteaptă următorul cadru desenat; se aplică doar ultimele grile și ultima imagine.
+- **Calitatea se adaptează.** Când un cadru durează peste ~24 ms din cauza plăcii video, scade o treaptă: întâi mai puține vârfuri în suprafața lichidului, apoi mai puțini pixeli. Când JS-ul e cel care nu ține pasul, nu scade. `?varfuri=50000&rezolutie=0.7` fixează calitatea.
 
-**Pe placa video a lui Mihai cifrele de randare vor fi altele: trebuie măsurat și acolo.**
+### Laptopul lui Rareș, înainte și după (Intel UHD, 1920×1080 la 130%, `detectii/`)
 
-Clipul „Piață văzută de sus” (în ms):
+Piață, noaptea:
 
-| Etapă | p50 | p95 |
+| | Înainte | După |
 |---|---|---|
-| Server: citire + detecție + motor + JPEG | 22 | 33 |
-| Avans (intenționat) | 361 | 389 |
-| Coada serverului | 0,2 | 0,4 |
-| Transport + coada paginii | 10 | 88 |
-| Decodare JPEG | 20 | 92 |
-| Așteptare + desenare + pe ecran | 91 | 219 |
-| **Total, de la citire la ecran** | **498** | **594** |
-| Total fără avans | 143 | 237 |
+| Total citire → ecran, p50 / p95 | 498 / 594 ms | 449 / 504 ms |
+| Același total fără avans | 143 / 237 ms | 98 / 152 ms |
+| Date: citire → aplicate în pagină, p50 | 35 ms (doar până la primire) | 24–60 ms (până la aplicare) |
+| Transport, p95 | 88 ms (cu coada paginii) | 1,2 ms |
+| Decodare JPEG | 20 ms pe firul principal | 8 ms în firul separat |
+| Video | 197 kB/cadru, 5 MB/s | 98 kB/cadru, 2,5 MB/s |
+| Cadre desenate din 25 | 9 | 15 (la rezoluție 45%) |
+| JS pe cadru | 25 ms | 10 ms |
+| Fir principal blocat | 315 ms/s | 0 |
 
-Desenare și date:
-- Desenarea ține 12 cadre pe secundă, cu un cadru la 83 ms.
-- GPU: fluidul ia 68 ms pe cadru, panoul video 14 ms.
-- CPU: 25 ms pe cadru, din care 18 ms încărcarea imaginii 1080p în textură.
-- Firul principal al paginii stă blocat 315 ms pe secundă.
-- Sosesc 25 de cadre JPEG pe secundă, de 197 kB fiecare, adică 5 MB/s. Se desenează doar 9: restul sunt decodate degeaba.
-- Datele ajung în pagină în 35 ms (p50). Apoi fluidul le netezește încă ~440 ms, cu două filtre de 0,22 s.
-- Pe JSON trec ~580 kB/s pe clipul real și ~2 MB/s în simulare. `JSON.parse` durează sub 0,5 ms.
+Simularea: JS-ul ia 35 ms pe cadru (perle și valuri 17 ms, aplicarea grilelor și a punctelor 12 ms), deci pe laptop rămâne la 16 fps. Asta e punctul 4 al lui Mihai și urmează.
 
-Simularea arată la fel: GPU 64 ms pe cadru, 12 fps, total 505 ms (154 ms fără avans).
-
-## Concluzia
-
-1. **Randarea e cea mai lentă.** Shader-ul fluidului (MSAA ×4, bloom, B-spline pe fiecare pixel) ia 64–70 ms pe placa integrată. Asta înseamnă 12 fps, iar imaginea pare că sacadează.
-2. **Întârzierea pusă intenționat se simte.** Imaginea stă 0,36 s după date, iar fluidul netezește încă 0,44 s.
-3. **Pagina face multă muncă degeaba.** Decodează 25 de cadre 1080p pe secundă și desenează 9. Încărcarea fiecărei imagini în textură blochează firul principal.
-4. **Encodarea, coada și transportul nu sunt problema în regim normal:** sub 10 ms. Coada are însă 60 de locuri și nu păstrează doar ultimul cadru. Când pagina îngheață (la pornire, la schimbarea tab-ului) se umple: am văzut 59 din 60, adică +544 ms, și se golește greu.
+Concertul: pe server, etapa „detecție + viteze” ia 148 ms pe cadru chiar cu detecțiile din fișier, deci ~10 cadre/s. Confirmă bănuiala de la punctul 5: fluxul optic.
