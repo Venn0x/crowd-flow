@@ -206,6 +206,29 @@ async def simulare(a):
         m["c2"] = moment()
         return jpeg(c), m | {"c3": moment()}
 
+    # Imaginea (~25 ms la 2400 de oameni) se deseneaza pe fir in timp ce bucla face pasul urmator; cel mult una
+    # odata. Inainte bucla o astepta, iar pasul trecea de 50 ms: pleca 16 cadre/s din 20. Cand firul termina si
+    # intre timp a venit un pas nou, il ia pe acela pe loc; altfel il ia la urmatorul pas.
+    lucru, desenat, ultim = None, None, None             # desenat: t-ul ultimei imagini pornite; ultim: al ultimului pas
+
+    def porneste(t):
+        nonlocal lucru, desenat
+        lucru, desenat = asyncio.ensure_future(asyncio.to_thread(imagine, g.anterior.copy())), t
+        lucru.add_done_callback(lambda v: gata(t, v))
+
+    def gata(t, viitor):
+        nonlocal lucru
+        lucru = None
+        if viitor.cancelled():
+            return
+        if viitor.exception() is not None:
+            print("imaginea simularii:", repr(viitor.exception()), flush=True)
+        elif vrea_clip():
+            jpg, mom = viitor.result()
+            intarziate.append((t, jpg, mom | {"c4": moment()}))
+            if ultim != desenat:                         # ruleaza intre pasi, deci g.anterior e chiar pasul `ultim`
+                porneste(ultim)
+
     start, i = ceas.time(), 0
     while True:
         t = round(a.de_la + i * dt, 3)
@@ -223,9 +246,10 @@ async def simulare(a):
                 trimite(canal, d)
             for al in m.alerte(*camp):
                 trimite("alerts", json.dumps(al, ensure_ascii=False))
+        ultim = t
         if vrea_clip():
-            jpg, mom = await asyncio.to_thread(imagine, g.anterior.copy())
-            intarziate.append((t, jpg, mom | {"c4": moment()}))
+            if lucru is None:                            # altfel firul inca deseneaza: il ia cand termina
+                porneste(t)
             while intarziate and intarziate[0][0] <= t - AVANS:
                 trimite_cadru(*intarziate.popleft())
         else:

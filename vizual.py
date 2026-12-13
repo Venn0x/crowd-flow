@@ -97,14 +97,17 @@ class CameraSim:
     def __call__(self, cap):
         cadru = self.podea.copy()
         px = proiecteaza(self.Hi, cap)
-        raza = np.hypot(*(proiecteaza(self.Hi, cap + [0.13, 0]) - px).T)
-        for j in np.argsort(px[:, 1]):                   # de la departe la aproape
-            (x, y), r = px[j].astype(int).tolist(), max(2, int(raza[j]))
-            if not (-30 < x < 1310 and -30 < y < 750):
-                continue
-            cv2.ellipse(cadru, (x, y + r), (int(r * 1.7), int(r * 1.1)), 0, 0, 360, self.haina[j], -1, cv2.LINE_AA)
-            cv2.circle(cadru, (x, y), r, self.par[j], -1, cv2.LINE_AA)
-            cv2.circle(cadru, (x - r // 3, y - r // 3), max(1, r // 3), self.luciu[j], -1, cv2.LINE_AA)
+        raza = np.maximum(2, np.hypot(*(proiecteaza(self.Hi, cap + [0.13, 0]) - px).T).astype(int))
+        xy = px.astype(int)
+        # conversiile pe tot vectorul odata: la ~2400 de oameni, facute pe rand luau cam o treime din cadru
+        ordine = np.argsort(px[:, 1])                    # de la departe la aproape
+        x_, y_ = xy[ordine, 0], xy[ordine, 1]
+        ordine = ordine[(-30 < x_) & (x_ < 1310) & (-30 < y_) & (y_ < 750)]
+        elipsa, cerc, AA = cv2.ellipse, cv2.circle, cv2.LINE_AA
+        for j, x, y, r in zip(ordine.tolist(), xy[ordine, 0].tolist(), xy[ordine, 1].tolist(), raza[ordine].tolist()):
+            elipsa(cadru, (x, y + r), (int(r * 1.7), int(r * 1.1)), 0, 0, 360, self.haina[j], -1, AA)
+            cerc(cadru, (x, y), r, self.par[j], -1, AA)
+            cerc(cadru, (x - r // 3, y - r // 3), max(1, r // 3), self.luciu[j], -1, AA)
         return cadru
 
 
