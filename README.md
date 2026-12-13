@@ -46,7 +46,7 @@ Cât durează fiecare etapă, pe calculatorul tău: deschide `/clip?masoara` (ve
 |---|---|
 | `probe.py` | aplicația și lista de filmări (`CLIPURI`) |
 | `server3d.py` | WebSocket, JPEG, simularea, varianta pe Redis (port 8766) |
-| `web/` | pagina și fluidul 3D |
+| `web/` | pagina și fluidul 3D; `alerte.html` / `alerte.js`, pagina managerilor |
 | `motor.py` | densitatea, debitul, presiunea (Helbing 2007), alertele. Schema lor: [docs/ALERTE.md](docs/ALERTE.md) |
 | `agresiv.py` | schelete și regula pentru îmbrânceli |
 | `generator.py` | mulțimea simulată. Date noi (Lyon, Jülich): [docs/DATE_NOI.md](docs/DATE_NOI.md) |
