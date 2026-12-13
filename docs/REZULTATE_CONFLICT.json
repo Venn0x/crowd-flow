@@ -1,0 +1,266 @@
+{
+  "doar postură": {
+    "Bătăi reale, camere de supraveghere (SCFD, test)": {
+      "n": 75,
+      "cu_alarma": 48,
+      "alarme": 48,
+      "minute": 2.78
+    },
+    "Încăierare de arhivă, anii '20 (conflict_01)": {
+      "n": 1,
+      "cu_alarma": 1,
+      "alarme": 3,
+      "minute": 0.26
+    },
+    "Fără bătaie, aceleași camere (SCFD, test)": {
+      "n": 75,
+      "cu_alarma": 20,
+      "alarme": 20,
+      "minute": 2.57
+    },
+    "Moshpit / concert, oameni care sar (Pexels)": {
+      "n": 9,
+      "cu_alarma": 5,
+      "alarme": 16,
+      "minute": 1.79
+    },
+    "Mulțimi dense care merg (HT21)": {
+      "n": 6,
+      "cu_alarma": 2,
+      "alarme": 6,
+      "minute": 4.28
+    },
+    "scfd_test": {
+      "tp": 48,
+      "fp": 20,
+      "fn": 27,
+      "tn": 55,
+      "prec": 0.7058823529411765,
+      "rec": 0.64,
+      "f1": 0.6713286713286714
+    },
+    "alarme_false_pe_minut_clipuri_lungi": 3.63,
+    "praguri": {
+      "reach": 1.0,
+      "push": 0.15,
+      "k": 1,
+      "win": 0.5
+    },
+    "context": false
+  },
+  "postură + context": {
+    "Bătăi reale, camere de supraveghere (SCFD, test)": {
+      "n": 75,
+      "cu_alarma": 44,
+      "alarme": 44,
+      "minute": 2.78
+    },
+    "Încăierare de arhivă, anii '20 (conflict_01)": {
+      "n": 1,
+      "cu_alarma": 1,
+      "alarme": 1,
+      "minute": 0.26
+    },
+    "Fără bătaie, aceleași camere (SCFD, test)": {
+      "n": 75,
+      "cu_alarma": 20,
+      "alarme": 20,
+      "minute": 2.57
+    },
+    "Moshpit / concert, oameni care sar (Pexels)": {
+      "n": 9,
+      "cu_alarma": 2,
+      "alarme": 3,
+      "minute": 1.79
+    },
+    "Mulțimi dense care merg (HT21)": {
+      "n": 6,
+      "cu_alarma": 2,
+      "alarme": 2,
+      "minute": 4.28
+    },
+    "scfd_test": {
+      "tp": 44,
+      "fp": 20,
+      "fn": 31,
+      "tn": 55,
+      "prec": 0.6875,
+      "rec": 0.5866666666666667,
+      "f1": 0.6330935251798561
+    },
+    "alarme_false_pe_minut_clipuri_lungi": 0.82,
+    "praguri": {
+      "reach": 1.0,
+      "push": 0.15,
+      "k": 1,
+      "win": 0.5
+    },
+    "context": true
+  },
+  "postură + context, prudent": {
+    "Bătăi reale, camere de supraveghere (SCFD, test)": {
+      "n": 75,
+      "cu_alarma": 22,
+      "alarme": 22,
+      "minute": 2.78
+    },
+    "Încăierare de arhivă, anii '20 (conflict_01)": {
+      "n": 1,
+      "cu_alarma": 1,
+      "alarme": 1,
+      "minute": 0.26
+    },
+    "Fără bătaie, aceleași camere (SCFD, test)": {
+      "n": 75,
+      "cu_alarma": 9,
+      "alarme": 9,
+      "minute": 2.57
+    },
+    "Moshpit / concert, oameni care sar (Pexels)": {
+      "n": 9,
+      "cu_alarma": 2,
+      "alarme": 3,
+      "minute": 1.79
+    },
+    "Mulțimi dense care merg (HT21)": {
+      "n": 6,
+      "cu_alarma": 0,
+      "alarme": 0,
+      "minute": 4.28
+    },
+    "scfd_test": {
+      "tp": 22,
+      "fp": 9,
+      "fn": 53,
+      "tn": 66,
+      "prec": 0.7096774193548387,
+      "rec": 0.29333333333333333,
+      "f1": 0.4150943396226416
+    },
+    "alarme_false_pe_minut_clipuri_lungi": 0.49,
+    "praguri": {
+      "reach": 2.5,
+      "push": 0.15,
+      "k": 2,
+      "win": 1.5
+    },
+    "context": true
+  },
+  "conflicts_py": {
+    "moshpit": {
+      "n": 9,
+      "cu_alarma": 1,
+      "alarme": 1,
+      "info": 4,
+      "min": 1.7867777777777778,
+      "clipuri": {
+        "moshpit_01": {
+          "alarme": 0,
+          "info": 1,
+          "niveluri": [
+            "info"
+          ]
+        },
+        "moshpit_02": {
+          "alarme": 0,
+          "info": 0,
+          "niveluri": []
+        },
+        "moshpit_03": {
+          "alarme": 0,
+          "info": 0,
+          "niveluri": []
+        },
+        "moshpit_04": {
+          "alarme": 0,
+          "info": 0,
+          "niveluri": []
+        },
+        "moshpit_05": {
+          "alarme": 1,
+          "info": 0,
+          "niveluri": [
+            "atentie"
+          ]
+        },
+        "moshpit_06": {
+          "alarme": 0,
+          "info": 0,
+          "niveluri": []
+        },
+        "moshpit_07": {
+          "alarme": 0,
+          "info": 3,
+          "niveluri": [
+            "info",
+            "info",
+            "info"
+          ]
+        },
+        "moshpit_08": {
+          "alarme": 0,
+          "info": 0,
+          "niveluri": []
+        },
+        "moshpit_09": {
+          "alarme": 0,
+          "info": 0,
+          "niveluri": []
+        }
+      }
+    },
+    "conflict_01": {
+      "n": 1,
+      "cu_alarma": 0,
+      "alarme": 0,
+      "info": 0,
+      "min": 0.2577777777777778,
+      "clipuri": {
+        "conflict_01": {
+          "alarme": 0,
+          "info": 0,
+          "niveluri": []
+        }
+      }
+    },
+    "HT21": {
+      "n": 6,
+      "cu_alarma": 0,
+      "alarme": 0,
+      "info": 0,
+      "min": 4.28,
+      "clipuri": {
+        "HT21-14_camera_fixa_30s": {
+          "alarme": 0,
+          "info": 0,
+          "niveluri": []
+        },
+        "HT21-04_camera_fixa_cu_adnotari": {
+          "alarme": 0,
+          "info": 0,
+          "niveluri": []
+        },
+        "HT21-11": {
+          "alarme": 0,
+          "info": 0,
+          "niveluri": []
+        },
+        "HT21-12": {
+          "alarme": 0,
+          "info": 0,
+          "niveluri": []
+        },
+        "HT21-13": {
+          "alarme": 0,
+          "info": 0,
+          "niveluri": []
+        },
+        "HT21-15": {
+          "alarme": 0,
+          "info": 0,
+          "niveluri": []
+        }
+      }
+    }
+  }
+}
