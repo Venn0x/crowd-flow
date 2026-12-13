@@ -182,6 +182,60 @@ def pe_ora(n, secunde):
     return n / h, jos / h, sus / h
 
 
+def anne(rez):
+    """Tabelul din docs/REZULTATE_CONFLICT.json (rezultatele Annei, copiate de Mihai din repo-ul ei).
+    Ratele și intervalele sunt refăcute aici din numărul de alarme și minute."""
+    cale = AICI / "docs" / "REZULTATE_CONFLICT.json"
+    if not cale.exists():
+        return ["Lipsește `docs/REZULTATE_CONFLICT.json`."], ""
+    d = json.loads(cale.read_text(encoding="utf-8"))
+    scfd, mosh, ht = ("Bătăi reale, camere de supraveghere (SCFD, test)", "Moshpit / concert, oameni care sar (Pexels)",
+                      "Mulțimi dense care merg (HT21)")
+    lung = d.get("conflicts_py", {})
+    min_mosh = lung.get("moshpit", {}).get("min")        # aceleași 9 clipuri; minutele aici nu sunt rotunjite
+
+    def pe_minut(n, minute):
+        r, jos, sus = pe_ora(n, minute * 60)
+        return f"{ro(r / 60)} ({ro(jos / 60)}–{ro(sus / 60)})"
+
+    tab = ["| Varianta | Bătăi reale prinse (SCFD test) | Precizie (SCFD test) | Alarme false pe minut: moshpit și concert | "
+           "Alarme false pe minut: mulțimi dense care merg (HT21) |", "|---|---|---|---|---|"]
+    for v in ("doar postură", "postură + context", "postură + context, prudent"):
+        x = d[v]
+        s, m, h = x[scfd], x[mosh], x[ht]
+        mm = min_mosh or m["minute"]
+        tab.append(f"| {v} | {s['cu_alarma']}/{s['n']} ({s['cu_alarma'] / s['n']:.0%}) | {x['scfd_test']['prec']:.0%} | "
+                   f"{pe_minut(m['alarme'], mm)}, {m['alarme']} în {ro(mm)} min | {pe_minut(h['alarme'], h['minute'])}, "
+                   f"{h['alarme']} în {ro(h['minute'])} min |")
+        rez[f"anne {v}"] = {"scfd_prinse": [s["cu_alarma"], s["n"]], "precizie": x["scfd_test"]["prec"],
+                            "moshpit_pe_minut": m["alarme"] / mm, "ht21_pe_minut": h["alarme"] / h["minute"]}
+    if lung:
+        tab.append(f"| din mișcarea mulțimii (`conflicts.py`) | – (are nevoie de ~10 s după eveniment) | – | "
+                   f"{pe_minut(lung['moshpit']['alarme'], lung['moshpit']['min'])}, {lung['moshpit']['alarme']} în "
+                   f"{ro(lung['moshpit']['min'])} min | {pe_minut(lung['HT21']['alarme'], lung['HT21']['min'])}, "
+                   f"{lung['HT21']['alarme']} în {ro(lung['HT21']['min'])} min |")
+    p = d["postură + context"]
+    tab += ["", f"**Pe slide (postură + context):** {p[scfd]['cu_alarma']} din {p[scfd]['n']} bătăi reale prinse "
+            f"({p[scfd]['cu_alarma'] / p[scfd]['n']:.0%}), precizie {p['scfd_test']['prec']:.0%}. "
+            f"{ro(p[mosh]['alarme'] / (min_mosh or p[mosh]['minute']))} alarme false pe minut pe moshpit și concert, "
+            f"față de {ro(d['doar postură'][mosh]['alarme'] / (min_mosh or p[mosh]['minute']))} doar cu postura. "
+            f"{ro(p[ht]['alarme'] / p[ht]['minute'])} pe minut pe mulțimi dense care merg."]
+    nota = ("Sursa: `docs/REZULTATE_CONFLICT.json` și `.md`, copiate de Mihai, neschimbate, din repo-ul Annei "
+            "(`annelisemp15/hackstage-anne`, commit 300c389, `eval/`). Ratele pe minut și intervalele de 95% (Poisson exact) "
+            "sunt refăcute aici din numărul de alarme și minute. Clipurile: SCFD = Surveillance Camera Fight Dataset "
+            "(Aktı et al., 2019, clipuri de 2 s, licență MIT), cu pragurile alese pe jumătatea de acord și tabelul pe jumătatea "
+            "de test (75 de bătăi + 75 normale). Moshpit-urile sunt de pe Pexels (lista Madei). HT21 = CroHD (Sundararaman et al., "
+            "CVPR 2021). Un clip SCFD „prins” are cel puțin o alarmă. Precizia depinde de cât de des apar bătăile; la un festival "
+            "ele sunt rare, deci cifra care contează acolo e alarmele false pe minut.\n\n"
+            "**De scris cinstit pe slide:**\n\n"
+            "1. Cifrele sunt pentru detectorul Annei (`tools/agresiv.py` și `conflicts.py` din repo-ul ei). Pătratele roșii din demo "
+            "vin din `agresiv.py` de aici, care are alte praguri și **nu a fost evaluat**. Nu le punem una lângă alta ca și cum "
+            "ar fi același detector.\n"
+            "2. Pe moshpit cifra e puțin optimistă: pragul de mișcare colectivă (6%) a fost ales privind două dintre clipuri "
+            "(moshpit_06 și moshpit_08). Iar cu doar 1,8 minute de moshpit, intervalul de încredere e larg.")
+    return tab, nota
+
+
 def ro(x, z=1):
     return f"{x:.{z}f}".replace(".", ",")
 
@@ -290,7 +344,7 @@ def main():
             "Alarmă falsă = episod „atentie” sau „critic” pe o filmare fără incident; „info” e numărat separat. "
             "Intervalul e Poisson exact: cu puține minute filmate e larg, deci pe slide spunem și câte minute am verificat.")))
 
-    sectiuni.append(("Conflict vs moshpit (Anne)", ["De completat cu rezultatele Annei (la 04:00), cu sursa lor."], ""))
+    sectiuni.append(("Conflict vs moshpit (detectorul Annei)", *anne(rez)))
 
     md = [f"# Evaluare (Sebi)", "",
           f"Generat de `python evaluare.py` pe {rez['data']}, commit `{rez['commit']}`. Alertele brute sunt în "

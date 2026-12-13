@@ -1,6 +1,6 @@
 {
- "commit": "707ff36",
- "data": "2026-12-13T03:34",
+ "commit": "fe3d4d8",
+ "data": "2026-12-13T04:05",
  "sim densitate info": {
   "median_s": 20.25,
   "min_s": 20.1,
@@ -98,5 +98,32 @@
   "tipuri": {
    "valuri atentie": 1
   }
+ },
+ "anne doar postură": {
+  "scfd_prinse": [
+   48,
+   75
+  ],
+  "precizie": 0.7058823529411765,
+  "moshpit_pe_minut": 8.954666998321,
+  "ht21_pe_minut": 1.4018691588785046
+ },
+ "anne postură + context": {
+  "scfd_prinse": [
+   44,
+   75
+  ],
+  "precizie": 0.6875,
+  "moshpit_pe_minut": 1.6790000621851875,
+  "ht21_pe_minut": 0.4672897196261682
+ },
+ "anne postură + context, prudent": {
+  "scfd_prinse": [
+   22,
+   75
+  ],
+  "precizie": 0.7096774193548387,
+  "moshpit_pe_minut": 1.6790000621851875,
+  "ht21_pe_minut": 0.0
  }
 }

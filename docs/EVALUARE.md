@@ -1,6 +1,6 @@
 # Evaluare (Sebi)
 
-Generat de `python evaluare.py` pe 2026-12-13T03:34, commit `707ff36`. Alertele brute sunt în `docs/evaluare_alerte.jsonl`. Toate cifrele se refac rulând din nou scriptul.
+Generat de `python evaluare.py` pe 2026-12-13T04:05, commit `fe3d4d8`. Alertele brute sunt în `docs/evaluare_alerte.jsonl`. Toate cifrele se refac rulând din nou scriptul.
 
 ## Avansul alertei pe simulare
 
@@ -11,7 +11,7 @@ Generat de `python evaluare.py` pe 2026-12-13T03:34, commit `707ff36`. Alertele 
 | presiune, atentie | 25,8 (25,3–26,4) | 14,2 s | 10 din 10 |
 | presiune, critic | 28,1 (27,5–28,6) | 11,9 s | 10 din 10 |
 
-Sursa: `generator.py` fără `--de-la` (seed-urile 7, 11, 23, 1, 2, 3, 4, 5, 6, 8), prin `motor.Motor`, commit `707ff36`. Momentul critic e secunda 40, când se termină strângerea: e ales de noi, nu e un accident simulat. Pe slide: „în simulare, alerta critică vine cu ~N s înainte ca mulțimea să ajungă la strângerea maximă”.
+Sursa: `generator.py` fără `--de-la` (seed-urile 7, 11, 23, 1, 2, 3, 4, 5, 6, 8), prin `motor.Motor`, commit `fe3d4d8`. Momentul critic e secunda 40, când se termină strângerea: e ales de noi, nu e un accident simulat. Pe slide: „în simulare, alerta critică vine cu ~N s înainte ca mulțimea să ajungă la strângerea maximă”.
 
 ## Alarme false pe filmări fără incident
 
@@ -50,6 +50,20 @@ Sursa: `generator.py` fără `--de-la` (seed-urile 7, 11, 23, 1, 2, 3, 4, 5, 6, 
 
 Sursa: HT21 = clipurile din `clipuri/` cu detecțiile salvate din `detectii/` (detectorul Annei) și calibrarea din `calib_clipuri.json`, prin același drum ca `probe.py --din-fisier`. Lyon = Dufour et al., Scientific Data (2025), DOI 10.1038/s41597-025-04732-3, Zenodo 10.5281/zenodo.13830435, redat ca în `lyon.py`. Alarmă falsă = episod „atentie” sau „critic” pe o filmare fără incident; „info” e numărat separat. Intervalul e Poisson exact: cu puține minute filmate e larg, deci pe slide spunem și câte minute am verificat.
 
-## Conflict vs moshpit (Anne)
+## Conflict vs moshpit (detectorul Annei)
 
-De completat cu rezultatele Annei (la 04:00), cu sursa lor.
+| Varianta | Bătăi reale prinse (SCFD test) | Precizie (SCFD test) | Alarme false pe minut: moshpit și concert | Alarme false pe minut: mulțimi dense care merg (HT21) |
+|---|---|---|---|---|
+| doar postură | 48/75 (64%) | 71% | 9,0 (5,1–14,5), 16 în 1,8 min | 1,4 (0,5–3,1), 6 în 4,3 min |
+| postură + context | 44/75 (59%) | 69% | 1,7 (0,3–4,9), 3 în 1,8 min | 0,5 (0,1–1,7), 2 în 4,3 min |
+| postură + context, prudent | 22/75 (29%) | 71% | 1,7 (0,3–4,9), 3 în 1,8 min | 0,0 (0,0–0,9), 0 în 4,3 min |
+| din mișcarea mulțimii (`conflicts.py`) | – (are nevoie de ~10 s după eveniment) | – | 0,6 (0,0–3,1), 1 în 1,8 min | 0,0 (0,0–0,9), 0 în 4,3 min |
+
+**Pe slide (postură + context):** 44 din 75 bătăi reale prinse (59%), precizie 69%. 1,7 alarme false pe minut pe moshpit și concert, față de 9,0 doar cu postura. 0,5 pe minut pe mulțimi dense care merg.
+
+Sursa: `docs/REZULTATE_CONFLICT.json` și `.md`, copiate de Mihai, neschimbate, din repo-ul Annei (`annelisemp15/hackstage-anne`, commit 300c389, `eval/`). Ratele pe minut și intervalele de 95% (Poisson exact) sunt refăcute aici din numărul de alarme și minute. Clipurile: SCFD = Surveillance Camera Fight Dataset (Aktı et al., 2019, clipuri de 2 s, licență MIT), cu pragurile alese pe jumătatea de acord și tabelul pe jumătatea de test (75 de bătăi + 75 normale). Moshpit-urile sunt de pe Pexels (lista Madei). HT21 = CroHD (Sundararaman et al., CVPR 2021). Un clip SCFD „prins” are cel puțin o alarmă. Precizia depinde de cât de des apar bătăile; la un festival ele sunt rare, deci cifra care contează acolo e alarmele false pe minut.
+
+**De scris cinstit pe slide:**
+
+1. Cifrele sunt pentru detectorul Annei (`tools/agresiv.py` și `conflicts.py` din repo-ul ei). Pătratele roșii din demo vin din `agresiv.py` de aici, care are alte praguri și **nu a fost evaluat**. Nu le punem una lângă alta ca și cum ar fi același detector.
+2. Pe moshpit cifra e puțin optimistă: pragul de mișcare colectivă (6%) a fost ales privind două dintre clipuri (moshpit_06 și moshpit_08). Iar cu doar 1,8 minute de moshpit, intervalul de încredere e larg.
