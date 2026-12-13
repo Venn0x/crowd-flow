@@ -14,6 +14,8 @@ python -m venv .venv
 
 Deschide <http://localhost:8768/clip>. Săgeata dreapta schimbă filmarea. Alt port: `--port 8770`. Direct pe o filmare: `--clip 4` (simularea).
 
+Pentru manageri: <http://localhost:8768/alerte>, fiecare alertă explicată (prag, trend, formula, articolul). Vezi [docs/ALERTE.md](docs/ALERTE.md).
+
 **Nu ai nevoie de placă video.** Fără NVIDIA, pozițiile oamenilor vin din `detectii/`, calculate dinainte cu același model. Restul (viteze, densitate, presiune, alerte, 3D) se calculează pe loc. Pagina scrie în ce mod rulează. Cu NVIDIA și `requirements-live.txt`, detecția e live.
 
 ## Drumul unui cadru
@@ -28,12 +30,15 @@ server3d.py         coada fiecărui client și WebSocket-ul /ws
 web/fluid.js        pagina: filmarea, fluidul (three.js), planul, graficul
 ```
 
+Cât durează fiecare etapă, pe calculatorul tău: deschide `/clip?masoara` (vezi `docs/MASURATORI.md`).
+
 ## Ce trece prin WebSocket (`/ws?clip=1`)
 
 - **Binar**: 8 octeți `float64` little endian cu `t` (secunda), apoi JPEG-ul.
 - **Text**: `{"canal": "...", "date": {...}}`, cu canalele `calib`, `points`, `flow`, `field`, `presiune`, `alerts`, `suspecti`, `reincarca`.
-- Coada are 60 de mesaje pe client (`server3d.py`, `ws()`). Când se umple, se aruncă cel mai vechi (`pune()`).
+- Fiecare client are coada lui (`Client` în `server3d.py`): din cadre și grile pleacă doar ultimul, alertele și restul pleacă toate, în ordine.
 - Datele pleacă cu 0,35 s înaintea cadrului (`AVANS`), ca pagina să aibă timp să le netezească.
+- `/ws?alerte=1` (pagina `/alerte`): fără cadre, doar alertele, calibrarea și densitatea cu presiunea, plus ultimele alerte la conectare.
 
 ## Fișiere
 
@@ -41,7 +46,7 @@ web/fluid.js        pagina: filmarea, fluidul (three.js), planul, graficul
 |---|---|
 | `probe.py` | aplicația și lista de filmări (`CLIPURI`) |
 | `server3d.py` | WebSocket, JPEG, simularea, varianta pe Redis (port 8766) |
-| `web/` | pagina și fluidul 3D |
+| `web/` | pagina și fluidul 3D; `alerte.html` / `alerte.js`, pagina managerilor |
 | `motor.py` | densitatea, debitul, presiunea (Helbing 2007), alertele. Schema lor: [docs/ALERTE.md](docs/ALERTE.md) |
 | `agresiv.py` | schelete și regula pentru îmbrânceli |
 | `generator.py` | mulțimea simulată. Date noi (Lyon, Jülich): [docs/DATE_NOI.md](docs/DATE_NOI.md) |

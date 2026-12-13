@@ -9,6 +9,7 @@ import asyncio
 import json
 import sys
 from collections import deque
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import cv2
@@ -21,7 +22,7 @@ import detectii
 import server3d as S
 from agresiv import PRAG, Agresivi
 from comun import CELULA
-from motor import Motor, mesaje_camp
+from motor import Motor
 from vizual import CALIB_SIM, Farneback, citeste_calib, proiecteaza
 
 AICI = Path(__file__).parent
@@ -88,6 +89,34 @@ class FluxMobil(Farneback):
         v = np.clip(v * CALM, -0.6, 0.6).reshape(ny, self.sub, nx, self.sub, 2)
         n = np.isfinite(v).sum((1, 3))
         return np.where(n > 0, np.nansum(v, (1, 3)) / np.maximum(n, 1), np.nan)
+
+
+FIR_FLUX = ThreadPoolExecutor(1, thread_name_prefix="flux")
+
+
+class FluxInFundal:
+    """FluxMobil pe un fir al lui. Farneback-ul la 960 px ia ~100 ms; pasul cadrului nu-l mai asteapta, altfel
+    concertul (30 fps) mergea cu 13 cadre/s. Se calculeaza un singur cadru odata; cand e gata, vitezele pleaca la
+    pasul urmator, iar firul ia cadrul de atunci. Vitezele sunt aceleasi, doar se actualizeaza cat de des tine firul
+    (~8 ori pe secunda pe RTX), intre cadrele pe care le-a apucat. Datele pleaca oricum cu S.AVANS inaintea imaginii."""
+
+    def __init__(self, flux):
+        self.flux, self.lucru, self.t0 = flux, None, None
+
+    def __call__(self, cadru, t):
+        v = None
+        if self.lucru is not None and self.lucru.done():
+            v, self.lucru = self.lucru.result(), None
+        if self.lucru is None:
+            dt, self.t0 = (t - self.t0 if self.t0 is not None else 1.0), t
+            self.lucru = FIR_FLUX.submit(self.flux, cadru, dt)
+        return v
+
+    def goleste(self):                                   # clipul a luat-o de la capat
+        if self.lucru is not None:
+            self.lucru.result()
+        self.lucru, self.t0 = None, None
+        self.flux.anterior = None
 
 
 class Urmaritor:
@@ -179,26 +208,32 @@ class Proba:
         self.calib = cb
         self.H, self.forma = citeste_calib(cb)
         self.motor = Motor(forma=self.forma, feed="cam1")
-        self.flux = FluxMobil(self.H, self.forma, marime) if self.zoom else Urmaritor(self.H, self.forma)
+        self.flux = FluxInFundal(FluxMobil(self.H, self.forma, marime)) if self.zoom else Urmaritor(self.H, self.forma)
         date |= {"img_pts": cb["img_pts"], "sol_m": cb["sol_m"]}
         self.video.set(cv2.CAP_PROP_POS_FRAMES, 0)
         S.calibrare = json.dumps({"canal": "calib", "date": date})
 
     def pas(self):
-        """Un cadru. Intoarce t, jpeg, mesajele care pleaca imediat si cele legate de cadru."""
+        """Un cadru. Intoarce t, jpeg, mesajele care pleaca imediat, cele legate de cadru si momentele etapelor
+        (S.moment(), cheile din server3d.ETAPE)."""
+        mom = {"c0": S.moment()}
         ok, c = self.video.read()
         if not ok:                                       # de la capat; timpul creste mai departe
             self.video.set(cv2.CAP_PROP_POS_FRAMES, 0)
             ok, c = self.video.read()
             self.poz = 0
             self.om.goleste()
-            self.flux.anterior, self.flux.urme = None, []
+            if self.zoom:
+                self.flux.goleste()
+            else:
+                self.flux.anterior, self.flux.urme = None, []
+        mom["c1"] = S.moment()
         t, iute, cu_cadrul = self.k / self.fps, [], []
         if self.det:
             self.det.cadru = self.poz
         if self.k % self.sar == 0:
             if self.zoom:
-                v = self.flux(c, self.sar / self.fps)
+                v = self.flux(c, t)                      # None cat timp firul inca lucreaza: ramane viteza de dinainte
                 L = self.om.pas(t, c)
                 capete = [cap_px(o) for o in L]
                 px = np.array([k[:2] for k in capete], float).reshape(-1, 2)
@@ -208,14 +243,14 @@ class Proba:
             else:
                 px = np.asarray(self.cap.detect(c), float).reshape(-1, 2)
                 v = self.flux(t, px)
+            mom["cd"] = S.moment()
             p = proiecteaza(self.H, px) if len(px) else px
             ny, nx = self.forma
             p = p[((p >= 0) & (p < [nx * CELULA, ny * CELULA])).all(1)] if len(p) else p
             iute.append(("points", {"feed": "cam1", "t": t, "points": p.round(2).tolist()}))
             if v is not None:
                 self.motor.flux(t, v[..., 0], v[..., 1])
-                vx, vy = ([[None if x != x else round(x, 3) for x in r] for r in v[..., i].tolist()] for i in (0, 1))
-                iute.append(("flow", {"feed": "cam1", "t": t, "celula": CELULA, "vx": vx, "vy": vy}))
+                iute.append(("flow", S.grile_flux({"feed": "cam1", "t": t, "celula": CELULA}, v[..., 0], v[..., 1])))
             corp = p
             if self.zoom and len(L):                     # de aproape un om ocupa mult loc: cap, umeri, coate, solduri
                 k = np.concatenate([o.ist[-1][1][[0, 5, 6, 7, 8, 11, 12]] for o in L if o.ist and o.ist[-1][0] == t] or [np.zeros((0, 3))])
@@ -226,11 +261,19 @@ class Proba:
             self.motor.puncte(t, corp.tolist())
             camp = self.motor.camp()
             if camp is not None:
-                iute += mesaje_camp(self.motor, camp)
+                iute += S.grile_camp(self.motor, camp)
                 if not self.zoom:                        # densitatea de aproape e doar orientativa: fara alerte din ea
                     iute += [("alerts", a) for a in self.motor.alerte(*camp)]
+            mom["c2"] = S.moment()
+            # tot aici, pe fir, se fac si textele: bucla asyncio doar le trimite
+            mom["j0"] = S.moment()
+            iute, cu_cadrul = ([(k, d if isinstance(d, bytes) else json.dumps(d, ensure_ascii=False)) for k, d in lista]
+                               for lista in (iute, cu_cadrul))
+            mom["j1"] = S.moment()
+        jpg = S.jpeg(c)
+        mom["c3"] = S.moment()
         self.k, self.poz = self.k + 1, self.poz + 1
-        return t, S.jpeg(c), iute, cu_cadrul
+        return t, jpg, iute, cu_cadrul, mom
 
 
 def cap_px(o):
@@ -261,15 +304,16 @@ async def ruleaza(p):
             sim = sim or asyncio.create_task(S.simulare(argparse.Namespace(de_la=SIM_DE_LA, publica=False)))
             await asyncio.sleep(0.1)
             continue
-        t, jpg, iute, cu_cadrul = await asyncio.to_thread(p.pas)
+        t, jpg, iute, cu_cadrul, mom = await asyncio.to_thread(p.pas)
+        mom["c4"] = S.moment()
         for canal, d in iute:
-            S.trimite(canal, json.dumps(d, ensure_ascii=False))
-        coada.append((t, jpg, cu_cadrul))
+            S.trimite(canal, d, mom)
+        coada.append((t, jpg, cu_cadrul, mom))
         while coada and coada[0][0] <= t - (S.AVANS if p.motor else 0):
-            t1, j, m = coada.popleft()
+            t1, j, m, mom1 = coada.popleft()
             for canal, d in m:
-                S.trimite(canal, json.dumps(d, ensure_ascii=False))
-            S.trimite_cadru(t1, j)
+                S.trimite(canal, d)
+            S.trimite_cadru(t1, j, mom1)
         intarziere = ceas.time() - start - p.k / p.fps
         if intarziere > 0.5:
             start += intarziere                          # placa nu tine pasul: nu fugim dupa ceas
@@ -283,7 +327,9 @@ def main():
     a.add_argument("--clip", type=int, default=0)
     a.add_argument("--live", action="store_true", help="detectie live si fara NVIDIA (incet)")
     a.add_argument("--din-fisier", action="store_true", help="detectiile salvate, chiar daca ai NVIDIA: 25 cadre/s stabil")
+    a.add_argument("--latime-video", type=int, default=S.LATIME_VIDEO, help="px, cat de lata pleaca imaginea spre pagina")
     a = a.parse_args()
+    S.LATIME_VIDEO = a.latime_video
     p = Proba(a.clip, a.live, a.din_fisier)
 
     async def alege(cerere):
@@ -303,14 +349,18 @@ def main():
     async def pagina(_):
         return web.FileResponse(S.WEB / "index.html")
 
+    async def alerte(_):
+        return web.FileResponse(S.WEB / "alerte.html")
+
     async def fara_cache(_, r):
         r.headers["Cache-Control"] = "no-cache"
 
     app = web.Application()
     app.on_response_prepare.append(fara_cache)
     app.on_startup.append(porneste)
-    app.add_routes([web.get("/clip", pagina), web.get("/", acasa), web.get("/ws", S.ws), web.post("/alege/{k}", alege), web.static("/", S.WEB)])
-    print(f"http://localhost:{a.port}/clip", flush=True)
+    app.add_routes([web.get("/clip", pagina), web.get("/", acasa), web.get("/alerte", alerte), web.get("/ws", S.ws),
+                    web.post("/alege/{k}", alege), web.static("/", S.WEB)])
+    print(f"http://localhost:{a.port}/clip   alertele explicate: http://localhost:{a.port}/alerte", flush=True)
     web.run_app(app, host="127.0.0.1", port=a.port, print=None)
 
 

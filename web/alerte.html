@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Alerte explicate</title>
+<style>
+:root{
+  color-scheme:dark;
+  --pagina:#04060c; --card:#0a0f1c; --card2:#0d1424; --linie:#1a2338; --ax:#2b3654; --chenar:#24304d;
+  --text:#e9edf7; --text2:#9aa6c3; --serie:#338ced; --bine:#0aac23;
+  --info:#ffd166; --atentie:#ff9a4d; --critic:#ff5d6c;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%;background:var(--pagina);color:var(--text);font:15px/1.45 "Segoe UI",system-ui,sans-serif}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid #8fb0ff;outline-offset:2px}
+.nivel-info{--c:var(--info)} .nivel-atentie{--c:var(--atentie)} .nivel-critic{--c:var(--critic)}
+.semn{display:inline-block;width:12px;height:12px;flex:none;background:var(--c)}
+.nivel-info .semn{border-radius:50%}
+.nivel-atentie .semn{transform:rotate(45deg) scale(.85);border-radius:2px}
+.nivel-critic .semn{clip-path:polygon(50% 0,100% 100%,0 100%);width:14px;height:13px}
+
+/* bara de sus */
+#sus{display:flex;align-items:center;gap:22px;padding:12px 22px;border-bottom:1px solid var(--linie)}
+#sus h1{font-size:19px;font-weight:600;margin:0}
+#clip{color:var(--text2)}
+#legatura{display:flex;align-items:center;gap:8px;color:var(--text2);font-size:14px}
+#legatura i{width:9px;height:9px;border-radius:50%;background:var(--text2)}
+#legatura.viu i{background:var(--bine)} #legatura.oprit i{background:var(--atentie)}
+#numar{display:flex;gap:18px;margin-left:auto;font-size:14px;color:var(--text2)}
+#numar span{display:flex;align-items:center;gap:7px}
+#numar b{color:var(--text);font-size:16px}
+#inapoi{color:var(--text);text-decoration:none;border:1px solid var(--chenar);background:var(--card2);border-radius:8px;padding:6px 14px;font-size:14px}
+#inapoi:hover{border-color:#5d7fd6}
+
+body{display:flex;flex-direction:column;height:100vh}
+main{flex:1;min-height:0;display:grid;grid-template-columns:360px 1fr}
+
+/* lista din stanga */
+#lista,#detalii{overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--chenar) transparent}
+#lista{border-right:1px solid var(--linie);padding:16px 14px}
+#lista h2{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text2);margin:6px 6px 10px}
+#lista h2+p{color:var(--text2);font-size:14px;margin:0 6px 18px}
+#lista ol{list-style:none;margin:0 0 22px;padding:0;display:grid;gap:8px}
+.rand{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--linie);border-left:3px solid var(--c);border-radius:8px;padding:10px 12px;cursor:pointer}
+.rand:hover{border-color:var(--chenar);border-left-color:var(--c)}
+.rand[aria-current=true]{background:#121b31;border-color:#3a4d7d;border-left-color:var(--c)}
+.rand b{font-weight:600}
+.rand .cand{color:var(--text2);font-size:13px;white-space:nowrap}
+.rand .detaliu{grid-column:2/4;color:var(--text2);font-size:13px}
+#inchise .rand{opacity:.72}
+#inchise .rand[aria-current=true]{opacity:1}
+
+/* dreapta */
+#detalii{padding:18px 22px 24px;min-width:0}
+#gol{max-width:640px;margin:12vh auto 0;text-align:center;color:var(--text2)}
+#gol h2{color:var(--text);font-size:24px;font-weight:600;margin:0 0 10px}
+#gol .acum{display:flex;justify-content:center;gap:40px;margin:26px 0}
+#gol .acum b{display:block;font-size:34px;font-weight:600;color:var(--text)}
+#gol .acum span{display:block}
+#alerta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.col{display:grid;gap:14px;align-content:start;min-width:0}
+.cap{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;gap:4px 20px;align-items:start}
+.cap .eticheta{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:var(--text)}
+.cap h2{margin:2px 0 0;font-size:28px;font-weight:600;line-height:1.2}
+.cap #mesaj{margin:4px 0 0;color:#c6cee2;max-width:980px}
+.cap #cand{margin:2px 0 0;color:var(--text2);font-size:14px}
+#automat{grid-row:1/3;grid-column:2;align-self:start;background:var(--card2);border:1px solid var(--chenar);border-radius:8px;padding:7px 14px;font-size:14px;cursor:pointer}
+#automat[aria-pressed=true]{border-color:#5d7fd6}
+.card{background:var(--card);border:1px solid var(--linie);border-radius:10px;padding:14px 16px;min-width:0}
+.card h3{margin:0 0 10px;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text2);display:flex;align-items:center;gap:10px}
+.card h3 button{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:400;font-size:13px;background:none;border:1px solid var(--chenar);border-radius:6px;padding:2px 10px;color:var(--text2);cursor:pointer}
+.card h3 button:hover{color:var(--text)}
+
+/* pragul */
+#erou{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+#erou b{font-size:52px;font-weight:600;line-height:1}
+#erou span{color:var(--text2)}
+#fata{margin:4px 0 12px;font-size:16px}
+.metru{position:relative;height:8px;border-radius:4px;background:#1a2338;margin:22px 0 26px}
+.metru i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--c)}
+.metru s{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--text);text-decoration:none}
+.metru s::after{content:attr(data-t);position:absolute;top:22px;transform:translateX(-50%);white-space:nowrap;font-size:12px;color:var(--text2)}
+#sens{margin:0;color:#c6cee2}
+.origine{display:inline-block;margin-top:10px;font-size:13px;color:var(--text2);border:1px solid var(--chenar);border-radius:999px;padding:2px 10px}
+
+/* marimile */
+#cMarimi{container-type:inline-size}
+#marimi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@container (min-width:640px){#marimi{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tila{background:var(--card2);border-radius:8px;padding:10px 12px;border-left:3px solid transparent}
+.tila.depasit{border-left-color:var(--c)}
+.tila span{display:block;color:var(--text2);font-size:13px}
+.tila b{font-size:26px;font-weight:600;margin-right:6px}
+.tila em{font-style:normal;color:var(--text2);font-size:13px}
+.tila small{display:block;color:var(--text2);font-size:12.5px;margin-top:2px}
+.tila small strong{color:var(--text);font-weight:600}
+#celula{margin:10px 0 0;color:var(--text2);font-size:13px}
+
+/* trendul */
+.grafic{display:grid;grid-template-columns:118px minmax(0,1fr) 150px;gap:10px;align-items:center}
+.grafic+.grafic{margin-top:2px}
+.grafic .nume{font-size:14px}
+.grafic .nume em{display:block;font-style:normal;color:var(--text2);font-size:12.5px}
+.grafic svg{display:block;width:100%;overflow:visible}
+.panta{font-size:13px;color:var(--text2)}
+.panta strong{display:block;color:var(--text);font-size:14px;font-weight:600}
+#trendNota{color:var(--text2);font-size:13px;margin:8px 0 0}
+#bula{position:fixed;pointer-events:none;background:#060a14;border:1px solid var(--chenar);border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.5;z-index:9;display:none;min-width:150px}
+#bula b{font-weight:600}
+#bula .r{display:flex;align-items:center;gap:8px}
+#bula .r i{width:12px;height:2px;background:var(--serie)}
+#bula .t{color:var(--text2)}
+#tabel{display:none;max-height:260px;overflow-y:auto;margin-top:10px;scrollbar-width:thin}
+#tabel.deschis{display:block}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:3px 10px;text-align:right;border-bottom:1px solid var(--linie)}
+th{color:var(--text2);font-weight:600;position:sticky;top:0;background:var(--card)}
+
+/* zona */
+#harta{position:relative}
+#harta canvas{display:block;width:100%;border-radius:6px;cursor:crosshair}
+#scara{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:12.5px;color:var(--text2);flex-wrap:wrap}
+#scara .bara{position:relative;width:220px;height:8px;border-radius:4px}
+#scara .bara span{position:absolute;top:11px;transform:translateX(-50%);font-size:11.5px;font-variant-numeric:tabular-nums}
+#scara .bara span::before{content:"";position:absolute;left:50%;top:-11px;width:1px;height:8px;background:var(--pagina)}
+#zonaText{margin:18px 0 0;color:#c6cee2;font-size:14px}
+
+/* formula si sursa */
+#formula{font:600 20px/1.4 Consolas,"Cascadia Mono",ui-monospace,monospace;margin:4px 0 12px;overflow-wrap:anywhere}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:14px}
+dt{font-family:Consolas,ui-monospace,monospace;font-weight:600}
+dd{margin:0;color:#c6cee2}
+#articol{font-size:16px;margin:0 0 4px}
+#articol a{color:#9cc4ff}
+#revista{margin:0;color:var(--text2);font-size:14px}
+#despre{margin:10px 0 0;color:#c6cee2;font-size:14px}
+#notaNoi{margin:8px 0 0;color:var(--text2);font-size:13.5px}
+#notaNoi:empty{display:none}
+#date{margin:10px 0 0;padding-top:10px;border-top:1px solid var(--linie);color:#c6cee2;font-size:13.5px}
+#date b{font-weight:600;color:var(--text)}
+#date a{color:#9cc4ff}
+
+@media(max-width:1250px){
+  #alerta{grid-template-columns:minmax(0,1fr)}
+  .col{display:contents}
+  #cPrag{order:1}#cMarimi{order:2}#cTrend{order:3}#cZona{order:4}#cFormula{order:5}#cSursa{order:6}
+}
+@media(max-width:820px){
+  body{height:auto}
+  main{grid-template-columns:1fr}
+  #lista,#detalii{overflow:visible}
+  #lista{border-right:0;border-bottom:1px solid var(--linie)}
+  #sus{flex-wrap:wrap;gap:10px 18px}
+  #numar{margin-left:0}
+  .grafic{grid-template-columns:90px minmax(0,1fr)}
+  .panta{grid-column:2}
+}
+</style>
+</head>
+<body>
+<header id="sus">
+  <h1>Alerte explicate</h1>
+  <span id="clip"></span>
+  <span id="legatura"><i></i><span>Mă conectez…</span></span>
+  <div id="numar" aria-label="Alerte active pe nivel"></div>
+  <a id="inapoi" href="/clip">Vederea 3D</a>
+</header>
+<main>
+  <nav id="lista" aria-label="Alertele">
+    <h2>Active</h2>
+    <ol id="active"></ol>
+    <p id="faraActive">Niciuna acum.</p>
+    <h2>Încheiate</h2>
+    <ol id="inchise"></ol>
+    <p id="faraInchise">Niciuna.</p>
+  </nav>
+
+  <section id="detalii" aria-live="polite">
+    <div id="gol">
+      <h2>Nicio alertă</h2>
+      <p>Pagina ascultă serverul. Când un prag e depășit cel puțin 1 s, pe cel puțin 1 m², alerta apare aici cu explicația ei.</p>
+      <div class="acum">
+        <div><span>Densitate maximă acum</span><b id="golRho">–</b><span>oameni/m², prag 4</span></div>
+        <div><span>Presiune maximă, unde ρ ≥ 4</span><b id="golP">–</b><span id="golPNota">1/s², prag 0,02</span></div>
+      </div>
+    </div>
+
+    <article id="alerta" hidden>
+      <header class="cap">
+        <div class="eticheta" id="eticheta"><i class="semn"></i><span></span></div>
+        <button id="automat" aria-pressed="true" title="Arată singură cea mai gravă alertă activă">Urmărește automat</button>
+        <h2 id="titlu"></h2>
+        <p id="mesaj"></p>
+        <p id="cand"></p>
+      </header>
+
+      <div class="col">
+        <section class="card" id="cPrag" aria-labelledby="hPrag">
+          <h3 id="hPrag">Pragul depășit</h3>
+          <div id="erou"><b></b><span></span></div>
+          <p id="fata"></p>
+          <div class="metru" id="metru"><i></i><s></s></div>
+          <p id="sens"></p>
+          <span class="origine" id="origine"></span>
+        </section>
+
+        <section class="card" id="cTrend" aria-labelledby="hTrend">
+          <h3 id="hTrend">Trendul, ultimele secunde <button id="vreauTabel" aria-expanded="false">Tabel</button></h3>
+          <div id="grafice"></div>
+          <p id="trendNota"></p>
+          <div id="tabel"></div>
+        </section>
+
+        <section class="card" id="cFormula" aria-labelledby="hFormula">
+          <h3 id="hFormula">Formula</h3>
+          <p id="formula"></p>
+          <dl id="simboluri"></dl>
+        </section>
+      </div>
+
+      <div class="col">
+        <section class="card" id="cMarimi" aria-labelledby="hMarimi">
+          <h3 id="hMarimi">Mărimile, la momentul alertei</h3>
+          <div id="marimi"></div>
+          <p id="celula"></p>
+        </section>
+
+        <section class="card" id="cZona" aria-labelledby="hZona">
+          <h3 id="hZona">Zona</h3>
+          <div id="harta"><canvas id="plan" aria-label="Harta densității, cu zona alertei"></canvas></div>
+          <div id="scara"><span>Densitatea de acum, oameni/m²</span><div class="bara" id="bara"></div><span>Cercul: zona din ultimul mesaj al alertei</span></div>
+          <p id="zonaText"></p>
+        </section>
+
+        <section class="card" id="cSursa" aria-labelledby="hSursa">
+          <h3 id="hSursa">Articolul sursă</h3>
+          <p id="articol"></p>
+          <p id="revista"></p>
+          <p id="despre"></p>
+          <p id="notaNoi"></p>
+          <p id="date"></p>
+        </section>
+      </div>
+    </article>
+  </section>
+</main>
+<div id="bula" role="tooltip"></div>
+<script type="module" src="/alerte.js"></script>
+</body>
+</html>

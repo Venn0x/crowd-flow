@@ -216,6 +216,12 @@ class Motor:
         if pante:
             trend = {"secunde": round(self.istoric[-1][0] - self.istoric[0][0], 1),
                      "rho_pe_s": round(float(pante[0][c]), 4), "J_pe_s": round(float(pante[1][c]), 4), "P_pe_s": round(float(pante[2][c]), 5)}
+        # aceeasi celula, la fiecare 0,5 s din ultimele TREND s, ca graficul din pagina sa arate de unde vine panta
+        puncte = [(x[0], x[1][c], x[2][c], x[3][c]) for x in self.istoric]
+        if not puncte or puncte[-1][0] < self.t:
+            puncte.append((self.t, rho, J, p))
+        serie = {k: [round(float(x[i]), zec) for x in puncte]
+                 for k, i, zec in (("t", 0, 2), ("rho", 1, 2), ("J", 2, 2), ("P", 3, 4))}
         text_ = self.motiv(z) if z["tip"] != "valuri" else (
             f"densitatea crește cu {ro(60 * trend['rho_pe_s'], 1)} oameni/m² pe minut, iar debitul a scăzut la "
             f"{ro(J, 2)} oameni/(m·s) (sub pragul {ro(pr.j, 1)}), pe {ro(z['arie'], 1)} m²")
@@ -223,7 +229,7 @@ class Motor:
                 "valoare": valoare, "mesaj": text_,
                 "zona": {"x": round(float(z["x"]), 2), "y": round(float(z["y"]), 2), "raza": round(float(z["r"]), 2), "arie": round(float(z["arie"]), 2)},
                 "rho": round(rho, 2), "J": round(J, 2), "Var": round(var, 4), "P": round(p, 4),
-                "prag": dict(zip(("marime", "semn", "valoare", "unitate"), prag)), "trend": trend, "formula": formula, "sursa": sursa}
+                "prag": dict(zip(("marime", "semn", "valoare", "unitate"), prag)), "trend": trend, "serie": serie, "formula": formula, "sursa": sursa}
 
     def alerte(self, *camp):
         """Toate alertele noi: densitatea si presiunea, apoi valurile."""
