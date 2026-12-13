@@ -709,7 +709,10 @@ function porneste(c) {
     const n = c.clipuri.length, nume = document.createElement('b'), b = document.createElement('button'), ist = document.createElement('button');
     nume.textContent = c.clipuri[c.ales]; b.textContent = 'Schimbă stream-ul';
     ist.id = 'deschide'; ist.append('Istoric ', $('nrist')); ist.setAttribute('aria-expanded', false);
-    ist.onclick = () => ist.setAttribute('aria-expanded', document.body.classList.toggle('cu-istoric'));
+    const deschide = da => ist.setAttribute('aria-expanded', document.body.classList.toggle('cu-istoric', da));
+    ist.onclick = () => deschide();
+    $('inchide').onclick = () => { deschide(false); ist.focus(); };
+    addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('cu-istoric')) { deschide(false); ist.focus(); } });
     const schimba = pas => { if (b.disabled) return; b.disabled = true; b.textContent = 'Se încarcă…';
       fetch('/alege/' + (c.ales + pas + n) % n, { method: 'POST' }).catch(() => { b.disabled = false; b.textContent = 'Schimbă stream-ul'; }); };
     b.onclick = () => schimba(1);

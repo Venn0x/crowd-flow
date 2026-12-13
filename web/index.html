@@ -74,9 +74,11 @@ canvas{display:block;touch-action:none}
 #nrist{color:#9aa6c3}
 #istoric{display:none}
 .cu-istoric #istoric{position:fixed;top:60px;right:16px;bottom:14px;width:330px;display:flex;flex-direction:column;background:#0a0f1c;border:1px solid #24304d;border-radius:10px;padding:14px;z-index:5}
-#istoric header{display:flex;font-weight:600;margin-bottom:12px}
+#istoric header{display:flex;align-items:center;font-weight:600;margin-bottom:12px}
 #goleste{margin-left:auto;font:inherit;font-weight:400;font-size:13px;color:#9aa6c3;background:none;border:0;cursor:pointer}
 #goleste:hover{color:#fff}
+#inchide{margin-left:14px;font:inherit;font-weight:600;font-size:14px;color:#fff;background:#24304d;border:0;border-radius:8px;padding:7px 12px;cursor:pointer}
+#inchide:hover{background:#33436b}#inchide:focus-visible{outline:2px solid #8fb0ff;outline-offset:2px}
 #fara{color:#9aa6c3;margin:0}
 #ist{list-style:none;margin:0;padding:0;display:grid;gap:10px;overflow-y:auto;align-content:start;scrollbar-width:thin;scrollbar-color:#24304d transparent}
 #ist li{display:flex;gap:12px;align-items:center;font-size:13px;color:#9aa6c3}
@@ -104,6 +106,7 @@ body.mobil{min-height:calc(var(--jos) + 520px);overflow-x:hidden}
 .mobil #fasii figure{width:calc((100cqw - 16px) / 3);height:auto}
 .mobil #fasii figcaption{font-size:12px}
 .mobil.split #alerte{left:8px;right:8px;width:auto;top:calc(var(--jos) + 16px);grid-template-columns:1fr}
+.mobil #inchide,.mobil #goleste{min-height:44px;padding:0 16px}
 .mobil.cu-istoric #istoric{top:8px;left:8px;right:8px;bottom:8px;width:auto;z-index:9}
 </style>
 <script type="importmap">{"imports":{"three":"/vendor/three.module.js","three/addons/":"/vendor/jsm/"}}</script>
@@ -121,7 +124,7 @@ body.mobil{min-height:calc(var(--jos) + 520px);overflow-x:hidden}
 <div class="eticheta-panou" id="et2">Fluid</div>
 <div id="clipuri"></div>
 <div id="fasii"></div>
-<section id="istoric"><header>Istoric<button id="goleste">Golește</button></header><p id="fara">Nimic încă.</p><ul id="ist"></ul></section>
+<section id="istoric"><header>Istoric<button id="goleste">Golește</button><button id="inchide" aria-label="Închide istoricul">Închide ✕</button></header><p id="fara">Nimic încă.</p><ul id="ist"></ul></section>
 <span id="nrist"></span>
 <div class="hud" id="stare">Aștept date…</div>
 <script type="module" src="/fluid.js"></script>
