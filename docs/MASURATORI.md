@@ -17,7 +17,7 @@ Măsurat pe PC-ul lui Mihai (RTX 5070), 13 decembrie, ora 02:45–03:00, pagina 
 
 1. **Pe filmările de sus, lag-ul e în backend, nu în browser.** Un cadru cu detecție durează ~74 ms, unul fără ~12 ms. Media trece de cele 40 ms disponibile la 25 fps.
 2. **Reparat:** `asyncio.sleep(0.001)` din `probe.py` dura ~7,5 ms pe Windows, la fiecare cadru.
-3. **Pentru demo:** `python probe.py --din-fisier`. Pagina scrie „detecții calculate dinainte”.
+3. **Pentru demo:** `python probe.py --din-fisier`. Detecțiile sunt cele calculate dinainte.
 4. **Rămas, simularea:** pagina desenează doar la ~35 fps; JS-ul ia 18 ms pe cadru, iar JSON-ul e cel mai mare (2 MB/s).
 5. **Rămas, concertul:** 12 cadre/s chiar și fără detecție live. Cauza nu e măsurată; suspect e fluxul optic din `FluxMobil`.
 

@@ -704,7 +704,7 @@ function porneste(c) {
       const [et, , nota] = $('vp').parentNode.children;
       et.textContent = 'Oameni în cadru'; nota.textContent = ''; $('et2').textContent = 'Fluid. Culoarea arată densitatea.';
     }
-    if (c.detectie) { const e = document.createElement('div'); e.className = 'eticheta-panou'; e.id = 'mod'; e.textContent = c.detectie; document.body.append(e); }
+    if (c.detectie?.includes('live')) { const e = document.createElement('div'); e.className = 'eticheta-panou'; e.id = 'mod'; e.textContent = c.detectie; document.body.append(e); }
     $('cifre').hidden = !!c.zoom;                          // de aproape nu avem scara masurata
     const n = c.clipuri.length, nume = document.createElement('b'), b = document.createElement('button'), ist = document.createElement('button');
     nume.textContent = c.clipuri[c.ales]; b.textContent = 'Schimbă stream-ul';

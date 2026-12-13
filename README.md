@@ -16,7 +16,7 @@ Deschide <http://localhost:8768/clip>. Săgeata dreapta schimbă filmarea. Alt p
 
 Pentru manageri: <http://localhost:8768/alerte>, fiecare alertă explicată (prag, trend, formula, articolul). Vezi [docs/ALERTE.md](docs/ALERTE.md).
 
-**Nu ai nevoie de placă video.** Fără NVIDIA, pozițiile oamenilor vin din `detectii/`, calculate dinainte cu același model. Restul (viteze, densitate, presiune, alerte, 3D) se calculează pe loc. Pagina scrie în ce mod rulează. Cu NVIDIA și `requirements-live.txt`, detecția e live.
+**Nu ai nevoie de placă video.** Fără NVIDIA, pozițiile oamenilor vin din `detectii/`, calculate dinainte cu același model. Restul (viteze, densitate, presiune, alerte, 3D) se calculează pe loc. Cu NVIDIA și `requirements-live.txt`, detecția e live.
 
 ## Drumul unui cadru
 
