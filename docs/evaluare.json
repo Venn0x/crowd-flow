@@ -1,0 +1,129 @@
+{
+ "commit": "fe3d4d8",
+ "data": "2026-12-13T04:05",
+ "sim densitate info": {
+  "median_s": 20.25,
+  "min_s": 20.1,
+  "max_s": 20.7,
+  "avans_median_s": 19.75,
+  "seeds": 10
+ },
+ "sim presiune info": {
+  "median_s": 25.1,
+  "min_s": 25.1,
+  "max_s": 25.1,
+  "avans_median_s": 14.899999999999999,
+  "seeds": 1
+ },
+ "sim presiune atentie": {
+  "median_s": 25.8,
+  "min_s": 25.3,
+  "max_s": 26.4,
+  "avans_median_s": 14.2,
+  "seeds": 10
+ },
+ "sim presiune critic": {
+  "median_s": 28.15,
+  "min_s": 27.5,
+  "max_s": 28.6,
+  "avans_median_s": 11.850000000000001,
+  "seeds": 10
+ },
+ "total Alerte critice": {
+  "minute": 28.565,
+  "episoade": 0,
+  "pe_ora": 0.0,
+  "ic95": [
+   0.0,
+   7.748390241443588
+  ]
+ },
+ "total Alerte de presiune sau densitate, atenție sau critic": {
+  "minute": 28.565,
+  "episoade": 0,
+  "pe_ora": 0.0,
+  "ic95": [
+   0.0,
+   7.748390241443588
+  ]
+ },
+ "total Semnul timpuriu „valuri”, filmări dense (ρ max ≥ 3/m²)": {
+  "minute": 14.345,
+  "episoade": 18,
+  "pe_ora": 75.28755663994423,
+  "ic95": [
+   44.62017754088335,
+   118.98679791228156
+  ]
+ },
+ "total Semnul timpuriu „valuri”, filmări rare (ρ max < 3/m²)": {
+  "minute": 14.22,
+  "episoade": 1,
+  "pe_ora": 4.219409282700422,
+  "ic95": [
+   0.10682619402653956,
+   23.509043843624042
+  ]
+ },
+ "false HT21": {
+  "minute": 2.566666666666667,
+  "alarme": 0,
+  "pe_ora": 0.0,
+  "ic95": [
+   0.0,
+   86.23354568058551
+  ],
+  "tipuri": {}
+ },
+ "false Lyon, densitate mare": {
+  "minute": 14.345,
+  "alarme": 18,
+  "pe_ora": 75.28755663994423,
+  "ic95": [
+   44.62017754088335,
+   118.98679791228156
+  ],
+  "tipuri": {
+   "valuri atentie": 18
+  }
+ },
+ "false Lyon, densitate mică (ρ max < 3/m²)": {
+  "minute": 11.653333333333334,
+  "alarme": 1,
+  "pe_ora": 5.148741418764302,
+  "ic95": [
+   0.13035484660103483,
+   28.686951097511486
+  ],
+  "tipuri": {
+   "valuri atentie": 1
+  }
+ },
+ "anne doar postură": {
+  "scfd_prinse": [
+   48,
+   75
+  ],
+  "precizie": 0.7058823529411765,
+  "moshpit_pe_minut": 8.954666998321,
+  "ht21_pe_minut": 1.4018691588785046
+ },
+ "anne postură + context": {
+  "scfd_prinse": [
+   44,
+   75
+  ],
+  "precizie": 0.6875,
+  "moshpit_pe_minut": 1.6790000621851875,
+  "ht21_pe_minut": 0.4672897196261682
+ },
+ "anne postură + context, prudent": {
+  "scfd_prinse": [
+   22,
+   75
+  ],
+  "precizie": 0.7096774193548387,
+  "moshpit_pe_minut": 1.6790000621851875,
+  "ht21_pe_minut": 0.0
+ }
+}

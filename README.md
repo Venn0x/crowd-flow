@@ -54,6 +54,8 @@ Cât durează fiecare etapă, pe calculatorul tău: deschide `/clip?masoara` (ve
 | `detectii.py`, `detectii/` | detecțiile calculate dinainte |
 | `test_motor.py` | testul motorului |
 | `diagnoza.py` | de ce nu pleacă o alertă deși grila arată risc |
+| `lyon.py` | traiectoriile reale de la Lyon 2022, redate pe `flow` și `points` ca o cameră: [docs/LYON.md](docs/LYON.md) |
+| `evaluare.py` | alarmele false pe filmări reale și avansul alertei pe simulare, cu sursa fiecărei cifre: [docs/EVALUARE.md](docs/EVALUARE.md) |
 
 ## Pe Redis-ul echipei (cu WireGuard pornit)
 
